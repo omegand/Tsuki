@@ -1,0 +1,42 @@
+# Run npm run run:withapi to build and start Tsuki with the API enabled.
+@baseUrl = http://127.0.0.1:37831
+
+### Get playback status
+GET {{baseUrl}}/api/player/
+
+### List tracks in the loaded folder
+GET {{baseUrl}}/api/tracks
+
+### Play or resume selected track
+POST {{baseUrl}}/api/player/play
+
+### Play track at zero-based index
+POST {{baseUrl}}/api/tracks/0/play
+
+### Pause playback
+POST {{baseUrl}}/api/player/pause
+
+### Play next track
+POST {{baseUrl}}/api/player/next
+
+### Play previous track
+POST {{baseUrl}}/api/player/previous
+
+### Seek to 30 seconds
+POST {{baseUrl}}/api/player/seek
+Content-Type: application/json
+
+{
+  "positionSeconds": 30
+}
+
+### Set volume to 50%
+PUT {{baseUrl}}/api/player/volume
+Content-Type: application/json
+
+{
+  "volume": 0.5
+}
+
+### Invalid track index returns 404
+POST {{baseUrl}}/api/tracks/999999/play
