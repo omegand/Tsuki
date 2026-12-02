@@ -1,0 +1,70 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Button.btn-ice">
+        <Setter Property="Background" Value="{DynamicResource MoonGold}" />
+        <Setter Property="Foreground" Value="{DynamicResource Surface0}" />
+        <Setter Property="BorderBrush" Value="#80FDE047" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn-ice:pointerover">
+        <Setter Property="Background" Value="#FFF1B82D" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Button.btn-ice:pressed">
+        <Setter Property="Background" Value="#FBBF24" />
+    </Style>
+    <Style Selector="Button.btn-ghost">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="Button.btn-ghost:pointerover">
+        <Setter Property="Background" Value="#263149" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
+    </Style>
+    <Style Selector="Button.btn-icon">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="MinHeight" Value="36" />
+    </Style>
+    <Style Selector="Button.btn-icon:pointerover">
+        <Setter Property="Background" Value="#263149" />
+        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+    </Style>
+    <Style Selector="Button.btn-accent">
+        <Setter Property="Background" Value="{DynamicResource MoonGold}" />
+        <Setter Property="Foreground" Value="{DynamicResource Surface0}" />
+        <Setter Property="BorderBrush" Value="#80FDE047" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn-accent:pointerover">
+        <Setter Property="Background" Value="#FFF1B82D" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
+    </Style>
+</Styles>

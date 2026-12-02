@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="Surface0Color">#0D121F</Color>
+    <Color x:Key="Surface1Color">#141C2E</Color>
+    <Color x:Key="SurfaceGlassColor">#CC1A2438</Color>
+    <Color x:Key="IceCyanColor">#BAE6FD</Color>
+    <Color x:Key="FrostMintColor">#C4B5FD</Color>
+    <Color x:Key="MoonGoldColor">#FDE047</Color>
+    <Color x:Key="PeriwinkleColor">#FBBF24</Color>
+    <Color x:Key="TextPrimaryColor">#F8FAFC</Color>
+    <Color x:Key="TextSecondaryColor">#CBD5E1</Color>
+    <Color x:Key="TextMutedColor">#94A3B8</Color>
+
+    <SolidColorBrush x:Key="Surface0" Color="{StaticResource Surface0Color}" />
+    <SolidColorBrush x:Key="Surface1" Color="{StaticResource Surface1Color}" />
+    <SolidColorBrush x:Key="SurfaceGlass" Color="{StaticResource SurfaceGlassColor}" />
+    <SolidColorBrush x:Key="IceCyan" Color="{StaticResource IceCyanColor}" />
+    <SolidColorBrush x:Key="FrostMint" Color="{StaticResource FrostMintColor}" />
+    <SolidColorBrush x:Key="MoonGold" Color="{StaticResource MoonGoldColor}" />
+    <SolidColorBrush x:Key="Periwinkle" Color="{StaticResource PeriwinkleColor}" />
+    <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMuted" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="BorderIce" Color="#406C82A8" />
+    <SolidColorBrush x:Key="BorderIceBright" Color="#80C4B5FD" />
+
+    <LinearGradientBrush x:Key="HeaderMoonlight" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#292C5278" Offset="0" />
+        <GradientStop Color="#1D202F4B" Offset="0.55" />
+        <GradientStop Color="#10141C2E" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="LibraryMoonlight" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF19263B" Offset="0" />
+        <GradientStop Color="#FF151F32" Offset="0.55" />
+        <GradientStop Color="#FF121B2B" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="FrostHalo" Center="0.5,0.5" GradientOrigin="0.35,0.35"
+                         RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#4267B8D5" Offset="0" />
+        <GradientStop Color="#1C5C9CBF" Offset="0.55" />
+        <GradientStop Color="#005C9CBF" Offset="1" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="SelectedTrackWash" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#596E9BB4" Offset="0" />
+        <GradientStop Color="#283B5B78" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PlayingTrackWash" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#51496C8C" Offset="0" />
+        <GradientStop Color="#28324F6B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ProgressIce" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#D5F3FF" Offset="0" />
+        <GradientStop Color="#9BDCF4" Offset="0.6" />
+        <GradientStop Color="#C4B5FD" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HotkeySurface" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#181E2D41" Offset="0" />
+        <GradientStop Color="#0D172236" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

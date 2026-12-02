@@ -1,0 +1,6 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Window.chrome">
+        <Setter Property="Background" Value="{DynamicResource Surface0}" />
+        <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+    </Style>
+</Styles>

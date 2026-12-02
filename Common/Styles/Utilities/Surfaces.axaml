@@ -1,0 +1,104 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Border.surface-0">
+        <Setter Property="Background" Value="{DynamicResource Surface0}" />
+    </Style>
+    <Style Selector="Border.surface-1">
+        <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    </Style>
+    <Style Selector="Border.surface-glass">
+        <Setter Property="Background" Value="{DynamicResource SurfaceGlass}" />
+    </Style>
+    <Style Selector="Border.header-panel">
+        <Setter Property="Background" Value="{DynamicResource HeaderMoonlight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.library-panel">
+        <Setter Property="Background" Value="{DynamicResource LibraryMoonlight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.hotkey-panel">
+        <Setter Property="Background" Value="{DynamicResource HotkeySurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox.surface-0">
+        <Setter Property="Background" Value="{DynamicResource Surface0}" />
+    </Style>
+    <Style Selector="TextBox.surface-1">
+        <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    </Style>
+    <Style Selector="TextBox.surface-glass">
+        <Setter Property="Background" Value="{DynamicResource SurfaceGlass}" />
+    </Style>
+    <Style Selector="TextBox.search-input">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource IceCyan}" />
+    </Style>
+    <Style Selector="TextBox.search-input:focus">
+        <Setter Property="Background" Value="#18243A" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="TextBox.shortcut-keycap">
+        <Setter Property="Background" Value="#6A19263B" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BorderBrush" Value="#266C82A8" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.shortcut-keycap:pointerover">
+        <Setter Property="Background" Value="#8A26364A" />
+        <Setter Property="BorderBrush" Value="#407C91AC" />
+    </Style>
+    <Style Selector="TextBox.shortcut-keycap:focus">
+        <Setter Property="Foreground" Value="{DynamicResource IceCyan}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+    </Style>
+    <Style Selector="Border.border-ice">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.border-ice-glow">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox.border-ice">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox.border-ice-glow">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.rounded-sm">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    </Style>
+    <Style Selector="Border.rounded-md">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+    </Style>
+    <Style Selector="Border.rounded-lg">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusLg}" />
+    </Style>
+    <Style Selector="Border.rounded-full">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+    </Style>
+    <Style Selector="TextBox.rounded-sm">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    </Style>
+    <Style Selector="TextBox.rounded-md">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+    </Style>
+    <Style Selector="TextBox.rounded-lg">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusLg}" />
+    </Style>
+    <Style Selector="TextBox.rounded-full">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+    </Style>
+</Styles>
