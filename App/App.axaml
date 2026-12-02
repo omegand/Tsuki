@@ -1,0 +1,25 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tsuki.App.TsukiApplication"
+             RequestedThemeVariant="Default">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Tsuki/Common/Theme/Colors.axaml" />
+                <ResourceInclude Source="avares://Tsuki/Common/Theme/Metrics.axaml" />
+                <ResourceInclude Source="avares://Tsuki/Common/Theme/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Utilities/Surfaces.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Utilities/Spacing.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Utilities/Typography.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Utilities/Interactions.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Buttons.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Sliders.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Lists.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Components/WindowChrome.axaml" />
+    </Application.Styles>
+</Application>

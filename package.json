@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "dotnet watch run --project Tsuki.csproj",
+    "debug": "dotnet run --project Tsuki.csproj -c Debug",
+    "run": "dotnet run --project Tsuki.csproj",
+    "run:withapi": "dotnet run --project Tsuki.csproj -p:EnablePlaybackApi=true",
+    "build": "dotnet build Tsuki.csproj -c Release",
+    "rebuild": "dotnet build Tsuki.csproj -c Release --no-incremental",
+    "publish": "node scripts/publish.mjs",
+    "upgrade": "dotnet package update --project Tsuki.csproj"
+  }
+}
