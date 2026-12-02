@@ -1,0 +1,48 @@
+using Tsuki.Core.Library;
+
+namespace Tsuki.Tests;
+
+[TestClass]
+public sealed class MusicTrackTests
+{
+    [TestMethod]
+    public void Name_ReturnsFileNameOnly()
+    {
+        var track = new MusicTrack(Path.Combine("library", "song.mp3"));
+
+        Assert.AreEqual("song.mp3", track.Name);
+    }
+
+    [TestMethod]
+    public void DisplayName_RemovesExtensionAndDownloadId()
+    {
+        var track = new MusicTrack(Path.Combine("library", "Song title [Xly3095mial].opus"));
+
+        Assert.AreEqual("Song title", track.DisplayName);
+        Assert.AreEqual("Song title [Xly3095mial].opus", track.Name);
+    }
+
+    [TestMethod]
+    public void IsPlaying_RaisesPropertyChangedWhenValueChanges()
+    {
+        var track = new MusicTrack("song.mp3");
+        var changedProperties = new List<string?>();
+        track.PropertyChanged += (_, args) => changedProperties.Add(args.PropertyName);
+
+        track.IsPlaying = true;
+
+        CollectionAssert.AreEqual(new[] { nameof(MusicTrack.IsPlaying) }, changedProperties);
+    }
+
+    [TestMethod]
+    public void IsPlaying_DoesNotRaisePropertyChangedWhenValueIsUnchanged()
+    {
+        var track = new MusicTrack("song.mp3");
+        var notificationCount = 0;
+        track.PropertyChanged += (_, _) => notificationCount++;
+
+        track.IsPlaying = false;
+
+        Assert.AreEqual(0, notificationCount);
+    }
+}

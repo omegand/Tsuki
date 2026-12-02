@@ -1,0 +1,156 @@
+using System.IO;
+using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Codecs.FFMpeg;
+using SoundFlow.Metadata.Models;
+using SoundFlow.Providers;
+using Tsuki.Core.Audio;
+
+namespace Tsuki.Tests;
+
+[TestClass]
+public sealed class MusicPlayerTests
+{
+    [TestMethod]
+    public void ChunkedDataProvider_Decodes16BitWavAsNormalizedFloats()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"tsuki-sine-test-{Guid.NewGuid():N}.wav");
+        try
+        {
+            WriteSineWav(tempFile, sampleRate: 44100, channels: 2, seconds: 1);
+
+            using var engine = new MiniAudioEngine();
+            engine.RegisterCodecFactory(new FFmpegCodecFactory());
+            using var stream = File.OpenRead(tempFile);
+            using var provider = new ChunkedDataProvider(
+                engine,
+                stream,
+                new ReadOptions
+                {
+                    ReadTags = false,
+                    ReadAlbumArt = false,
+                    DurationAccuracy = DurationAccuracy.AccurateScan,
+                },
+                chunkSize: 44100);
+
+            var buffer = new float[2048];
+            var read = provider.ReadBytes(buffer);
+            Assert.IsGreaterThan(0, read);
+
+            var maxAbs = 0f;
+            for (var i = 0; i < read; i++)
+            {
+                Assert.IsFalse(float.IsNaN(buffer[i]) || float.IsInfinity(buffer[i]));
+                Assert.IsLessThanOrEqualTo(1f, Math.Abs(buffer[i]));
+                maxAbs = Math.Max(maxAbs, Math.Abs(buffer[i]));
+            }
+
+            Assert.IsGreaterThan(0.4f, maxAbs);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Play_StreamsRepeatedTracksWithoutBufferingFullPcmInMemory()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"tsuki-stream-test-{Guid.NewGuid():N}.wav");
+        try
+        {
+            // 60 seconds, 48 kHz, stereo 16-bit PCM (~11 MB on disk, ~22 MB decoded float[] if buffered).
+            WriteSilentWav(tempFile, sampleRate: 48000, channels: 2, seconds: 60);
+
+            using var player = new MusicPlayer();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            var baselineBytes = GC.GetTotalMemory(forceFullCollection: false);
+
+            for (var i = 0; i < 20; i++)
+            {
+                Assert.IsTrue(player.Play(tempFile));
+            }
+
+            var afterBytes = GC.GetTotalMemory(forceFullCollection: false);
+            var deltaMb = (afterBytes - baselineBytes) / (1024d * 1024d);
+
+            Assert.AreEqual(TimeSpan.FromSeconds(60), player.Duration);
+            Assert.IsTrue(player.IsPlaying);
+            Assert.IsLessThan(15d, deltaMb, $"Expected streaming playback to use < 15 MB managed delta across 20 plays, but used {deltaMb:F2} MB.");
+
+            player.Seek(TimeSpan.FromSeconds(30));
+            Assert.IsGreaterThanOrEqualTo(29d, player.Position.TotalSeconds);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    private static void WriteSilentWav(string filePath, int sampleRate, int channels, int seconds)
+    {
+        var bytesPerSecond = sampleRate * channels * 2;
+        var dataBytes = bytesPerSecond * seconds;
+
+        using var stream = File.Create(filePath);
+        using var writer = new BinaryWriter(stream);
+        writer.Write("RIFF"u8);
+        writer.Write(36 + dataBytes);
+        writer.Write("WAVE"u8);
+        writer.Write("fmt "u8);
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)channels);
+        writer.Write(sampleRate);
+        writer.Write(bytesPerSecond);
+        writer.Write((short)(channels * 2));
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(dataBytes);
+
+        var silentSecond = new byte[bytesPerSecond];
+        for (var i = 0; i < seconds; i++)
+        {
+            writer.Write(silentSecond);
+        }
+    }
+
+    private static void WriteSineWav(string filePath, int sampleRate, int channels, int seconds)
+    {
+        var totalFrames = sampleRate * seconds;
+        var bytesPerSecond = sampleRate * channels * 2;
+        var dataBytes = totalFrames * channels * 2;
+
+        using var stream = File.Create(filePath);
+        using var writer = new BinaryWriter(stream);
+        writer.Write("RIFF"u8);
+        writer.Write(36 + dataBytes);
+        writer.Write("WAVE"u8);
+        writer.Write("fmt "u8);
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)channels);
+        writer.Write(sampleRate);
+        writer.Write(bytesPerSecond);
+        writer.Write((short)(channels * 2));
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(dataBytes);
+
+        for (var frame = 0; frame < totalFrames; frame++)
+        {
+            var sample = (short)(Math.Sin(2d * Math.PI * 440d * frame / sampleRate) * 16000d);
+            for (var ch = 0; ch < channels; ch++)
+            {
+                writer.Write(sample);
+            }
+        }
+    }
+}
