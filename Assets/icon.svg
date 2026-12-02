@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Tsuki music player app icon">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14182B" />
+      <stop offset="55%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#312E81" />
+    </linearGradient>
+
+    
+    <linearGradient id="moonGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="50%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+
+    
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#A78BFA" />
+      <stop offset="100%" stop-color="#F472B6" />
+    </linearGradient>
+
+    
+    <radialGradient id="moonGlow" cx="42%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#bgGrad)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" ry="112" fill="url(#moonGlow)" />
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" ry="110.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="3" />
+
+  
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#818CF8" stroke-opacity="0.18" stroke-width="2.5" stroke-dasharray="14 10" />
+
+  
+  <path fill="url(#moonGrad)" d="M 296 112
+           A 144 144 0 1 0 398 358
+           A 116 116 0 1 1 296 112 Z" />
+
+  
+  <g fill="url(#waveGrad)">
+    <rect x="196" y="236" width="14" height="56" rx="7" />
+    <rect x="224" y="206" width="14" height="116" rx="7" />
+    <rect x="252" y="182" width="14" height="164" rx="7" />
+    <rect x="280" y="214" width="14" height="100" rx="7" />
+    <rect x="308" y="242" width="14" height="44" rx="7" />
+  </g>
+
+  
+  <circle cx="364" cy="146" r="5" fill="#FEF9C3" opacity="0.9" />
+  <circle cx="388" cy="176" r="3" fill="#BAE6FD" opacity="0.8" />
+</svg>
