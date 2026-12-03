@@ -15,7 +15,7 @@ public sealed class MainWindowShortcutTests
             Key.P,
             KeyModifiers.Meta | KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Alt);
 
-        Assert.AreEqual("Ctrl+Alt+Shift+Meta+P", shortcut);
+        Assert.AreEqual("Ctrl+Alt+Shift+Meta+P", shortcut, StringComparer.Ordinal);
     }
 
     [TestMethod]

@@ -192,7 +192,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
     {
         if (_player is not null)
         {
-            _ = _player.Seek(time: position, seekOrigin: System.IO.SeekOrigin.Begin);
+            _ = _player.Seek(time: position, seekOrigin: SeekOrigin.Begin);
         }
     }
 

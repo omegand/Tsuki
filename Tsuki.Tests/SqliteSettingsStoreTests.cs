@@ -13,17 +13,17 @@ public sealed class SqliteSettingsStoreTests
         using var database = new TemporarySqliteDatabase();
         var store = database.Store;
 
-        Assert.IsNull(await store.GetLastMusicFolderAsync());
-        Assert.IsNull(await store.GetLastMusicTrackAsync());
-        Assert.IsNull(await store.GetWindowWidthAsync());
-        Assert.IsNull(await store.GetWindowHeightAsync());
-        Assert.IsNull(await store.GetWindowXAsync());
-        Assert.IsNull(await store.GetWindowYAsync());
-        Assert.IsNull(await store.GetVolumeAsync());
-        Assert.IsNull(await store.GetIsMutedAsync());
-        Assert.IsNull(await store.GetPreviousShortcutAsync());
-        Assert.IsNull(await store.GetPlayPauseShortcutAsync());
-        Assert.IsNull(await store.GetNextShortcutAsync());
+        Assert.IsNull(await store.GetLastMusicFolderAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetLastMusicTrackAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetWindowWidthAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetWindowHeightAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetWindowXAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetWindowYAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetVolumeAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetIsMutedAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetPreviousShortcutAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetPlayPauseShortcutAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetNextShortcutAsync().ConfigureAwait(false));
     }
 
     [TestMethod]
@@ -32,19 +32,19 @@ public sealed class SqliteSettingsStoreTests
         using var database = new TemporarySqliteDatabase();
         var firstStore = database.Store;
 
-        await firstStore.SetLastMusicFolderAsync("C:\\Music");
-        await firstStore.SetLastMusicTrackAsync("C:\\Music\\song.mp3");
-        await firstStore.SetPreviousShortcutAsync("Alt+Left");
-        await firstStore.SetPlayPauseShortcutAsync("Space");
-        await firstStore.SetNextShortcutAsync("Alt+Right");
+        await firstStore.SetLastMusicFolderAsync("C:\\Music").ConfigureAwait(false);
+        await firstStore.SetLastMusicTrackAsync("C:\\Music\\song.mp3").ConfigureAwait(false);
+        await firstStore.SetPreviousShortcutAsync("Alt+Left").ConfigureAwait(false);
+        await firstStore.SetPlayPauseShortcutAsync("Space").ConfigureAwait(false);
+        await firstStore.SetNextShortcutAsync("Alt+Right").ConfigureAwait(false);
 
         var reopenedStore = database.Store;
 
-        Assert.AreEqual("C:\\Music", await reopenedStore.GetLastMusicFolderAsync());
-        Assert.AreEqual("C:\\Music\\song.mp3", await reopenedStore.GetLastMusicTrackAsync());
-        Assert.AreEqual("Alt+Left", await reopenedStore.GetPreviousShortcutAsync());
-        Assert.AreEqual("Space", await reopenedStore.GetPlayPauseShortcutAsync());
-        Assert.AreEqual("Alt+Right", await reopenedStore.GetNextShortcutAsync());
+        Assert.AreEqual("C:\\Music", await reopenedStore.GetLastMusicFolderAsync().ConfigureAwait(false), StringComparer.Ordinal);
+        Assert.AreEqual("C:\\Music\\song.mp3", await reopenedStore.GetLastMusicTrackAsync().ConfigureAwait(false), StringComparer.Ordinal);
+        Assert.AreEqual("Alt+Left", await reopenedStore.GetPreviousShortcutAsync().ConfigureAwait(false), StringComparer.Ordinal);
+        Assert.AreEqual("Space", await reopenedStore.GetPlayPauseShortcutAsync().ConfigureAwait(false), StringComparer.Ordinal);
+        Assert.AreEqual("Alt+Right", await reopenedStore.GetNextShortcutAsync().ConfigureAwait(false), StringComparer.Ordinal);
     }
 
     [TestMethod]
@@ -57,18 +57,18 @@ public sealed class SqliteSettingsStoreTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
-            await store.SetWindowWidthAsync(1234.5);
-            await store.SetWindowHeightAsync(567.25);
-            await store.SetWindowXAsync(-12.5);
-            await store.SetWindowYAsync(45.75);
-            await store.SetVolumeAsync(82.5);
-            await store.SetVolumeAsync(37.25);
+            await store.SetWindowWidthAsync(1234.5).ConfigureAwait(false);
+            await store.SetWindowHeightAsync(567.25).ConfigureAwait(false);
+            await store.SetWindowXAsync(-12.5).ConfigureAwait(false);
+            await store.SetWindowYAsync(45.75).ConfigureAwait(false);
+            await store.SetVolumeAsync(82.5).ConfigureAwait(false);
+            await store.SetVolumeAsync(37.25).ConfigureAwait(false);
 
-            Assert.AreEqual(1234.5, await store.GetWindowWidthAsync());
-            Assert.AreEqual(567.25, await store.GetWindowHeightAsync());
-            Assert.AreEqual(-12.5, await store.GetWindowXAsync());
-            Assert.AreEqual(45.75, await store.GetWindowYAsync());
-            Assert.AreEqual(37.25, await store.GetVolumeAsync());
+            Assert.AreEqual(1234.5, await store.GetWindowWidthAsync().ConfigureAwait(false));
+            Assert.AreEqual(567.25, await store.GetWindowHeightAsync().ConfigureAwait(false));
+            Assert.AreEqual(-12.5, await store.GetWindowXAsync().ConfigureAwait(false));
+            Assert.AreEqual(45.75, await store.GetWindowYAsync().ConfigureAwait(false));
+            Assert.AreEqual(37.25, await store.GetVolumeAsync().ConfigureAwait(false));
         }
         finally
         {
@@ -81,18 +81,13 @@ public sealed class SqliteSettingsStoreTests
     {
         using var database = new TemporarySqliteDatabase();
         var store = database.Store;
-        await using (var connection = new SqliteConnection($"Data Source={database.DatabasePath}"))
-        {
-            await connection.OpenAsync();
-            await using var command = connection.CreateCommand();
-            command.CommandText = """
-                CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-                INSERT INTO settings (key, value) VALUES ('window_width', 'wide');
-                """;
-            await command.ExecuteNonQueryAsync();
-        }
+        using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
+        await connection.OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText = "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO settings (key, value) VALUES ('window_width', 'wide');";
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
 
-        Assert.IsNull(await store.GetWindowWidthAsync());
+        Assert.IsNull(await store.GetWindowWidthAsync().ConfigureAwait(false));
     }
 
     [TestMethod]
@@ -101,21 +96,21 @@ public sealed class SqliteSettingsStoreTests
         using var database = new TemporarySqliteDatabase();
         var store = database.Store;
 
-        await store.SetWindowSettingsAsync(new WindowSettings(800, 600, 10, 20));
+        await store.SetWindowSettingsAsync(new WindowSettings(800, 600, 10, 20)).ConfigureAwait(false);
         await store.SetShortcutSettingsAsync(
-            new ShortcutSettings("Alt+Left", "Alt+P", "Alt+Right"));
+            new ShortcutSettings("Alt+Left", "Alt+P", "Alt+Right")).ConfigureAwait(false);
 
-        var window = await store.GetWindowSettingsAsync();
-        var shortcuts = await store.GetShortcutSettingsAsync();
+        var window = await store.GetWindowSettingsAsync().ConfigureAwait(false);
+        var shortcuts = await store.GetShortcutSettingsAsync().ConfigureAwait(false);
 
         Assert.IsNotNull(window);
         Assert.AreEqual(800, window.Width);
         Assert.AreEqual(600, window.Height);
         Assert.AreEqual(10, window.X);
         Assert.AreEqual(20, window.Y);
-        Assert.AreEqual("Alt+Left", shortcuts.Previous);
-        Assert.AreEqual("Alt+P", shortcuts.PlayPause);
-        Assert.AreEqual("Alt+Right", shortcuts.Next);
+        Assert.AreEqual("Alt+Left", shortcuts.Previous, StringComparer.Ordinal);
+        Assert.AreEqual("Alt+P", shortcuts.PlayPause, StringComparer.Ordinal);
+        Assert.AreEqual("Alt+Right", shortcuts.Next, StringComparer.Ordinal);
     }
 
     [TestMethod]
@@ -124,27 +119,25 @@ public sealed class SqliteSettingsStoreTests
         using var database = new TemporarySqliteDatabase();
         var store = database.Store;
 
-        await store.SetIsMutedAsync(true);
-        Assert.AreEqual(true, await store.GetIsMutedAsync());
+        await store.SetIsMutedAsync(isMuted: true).ConfigureAwait(false);
+        Assert.AreEqual(true, await store.GetIsMutedAsync().ConfigureAwait(false));
 
-        await store.SetIsMutedAsync(false);
-        Assert.AreEqual(false, await store.GetIsMutedAsync());
+        await store.SetIsMutedAsync(isMuted: false).ConfigureAwait(false);
+        Assert.AreEqual(false, await store.GetIsMutedAsync().ConfigureAwait(false));
 
-        await using (var connection = new SqliteConnection($"Data Source={database.DatabasePath}"))
-        {
-            await connection.OpenAsync();
-            await using var command = connection.CreateCommand();
-            command.CommandText = "UPDATE settings SET value = 'invalid' WHERE key = 'is_muted';";
-            await command.ExecuteNonQueryAsync();
-        }
+        using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
+        await connection.OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE settings SET value = 'invalid' WHERE key = 'is_muted';";
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
 
-        Assert.IsNull(await store.GetIsMutedAsync());
+        Assert.IsNull(await store.GetIsMutedAsync().ConfigureAwait(false));
     }
 
     [TestMethod]
     public void Constructor_RejectsBlankDatabasePath()
     {
-        Assert.ThrowsExactly<ArgumentException>(() => new SqliteSettingsStore(" "));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => new SqliteSettingsStore(" "));
     }
 
     [TestMethod]
@@ -153,7 +146,7 @@ public sealed class SqliteSettingsStoreTests
         using var directory = new TemporaryDirectory();
         var store = new SqliteSettingsStore(directory.Path);
 
-        await Assert.ThrowsExactlyAsync<SqliteException>(
-            () => store.GetLastMusicFolderAsync());
+        _ = await Assert.ThrowsExactlyAsync<SqliteException>(
+            store.GetLastMusicFolderAsync).ConfigureAwait(false);
     }
 }

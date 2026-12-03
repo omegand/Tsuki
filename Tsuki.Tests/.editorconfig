@@ -1,0 +1,9 @@
+[*.cs]
+# MSTest requires public test classes (MSTEST0002), which conflicts with CA1515
+dotnet_diagnostic.CA1515.severity = none
+
+# Test classes and methods do not require XML documentation comments
+dotnet_diagnostic.CS1591.severity = none
+
+# Test method names follow Method_Scenario_Expected naming with underscores
+dotnet_diagnostic.CA1707.severity = none

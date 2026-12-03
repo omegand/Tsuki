@@ -10,7 +10,7 @@ public sealed class MusicTrackTests
     {
         var track = new MusicTrack(Path.Combine("library", "song.mp3"));
 
-        Assert.AreEqual("song.mp3", track.Name);
+        Assert.AreEqual("song.mp3", track.Name, StringComparer.Ordinal);
     }
 
     [TestMethod]
@@ -18,8 +18,8 @@ public sealed class MusicTrackTests
     {
         var track = new MusicTrack(Path.Combine("library", "Song title [Xly3095mial].opus"));
 
-        Assert.AreEqual("Song title", track.DisplayName);
-        Assert.AreEqual("Song title [Xly3095mial].opus", track.Name);
+        Assert.AreEqual("Song title", track.DisplayName, StringComparer.Ordinal);
+        Assert.AreEqual("Song title [Xly3095mial].opus", track.Name, StringComparer.Ordinal);
     }
 
     [TestMethod]

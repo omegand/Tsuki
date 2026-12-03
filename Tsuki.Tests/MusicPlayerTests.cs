@@ -1,4 +1,4 @@
-using System.IO;
+using System.Globalization;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Metadata.Models;
@@ -87,7 +87,7 @@ public sealed class MusicPlayerTests
 
             Assert.AreEqual(TimeSpan.FromSeconds(60), player.Duration);
             Assert.IsTrue(player.IsPlaying);
-            Assert.IsLessThan(15d, deltaMb, $"Expected streaming playback to use < 15 MB managed delta across 20 plays, but used {deltaMb:F2} MB.");
+            Assert.IsLessThan(15d, deltaMb, string.Create(CultureInfo.InvariantCulture, $"Expected streaming playback to use < 15 MB managed delta across 20 plays, but used {deltaMb:F2} MB."));
 
             player.Seek(TimeSpan.FromSeconds(30));
             Assert.IsGreaterThanOrEqualTo(29d, player.Position.TotalSeconds);
@@ -187,6 +187,8 @@ public sealed class MusicPlayerTests
         }
     }
 
-    private static bool IsMissingAudioDeviceException(InvalidOperationException ex) =>
-        ex.Message.Contains("Unable to init", StringComparison.Ordinal);
+    private static bool IsMissingAudioDeviceException(InvalidOperationException ex)
+    {
+        return ex.Message.Contains("Unable to init", StringComparison.Ordinal);
+    }
 }
