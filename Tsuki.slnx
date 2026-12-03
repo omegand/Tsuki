@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Tsuki.csproj" />
+  <Project Path="Tsuki.Tests/Tsuki.Tests.csproj" />
+</Solution>

@@ -5,9 +5,11 @@
     "debug": "dotnet run --project Tsuki.csproj -c Debug",
     "run": "dotnet run --project Tsuki.csproj",
     "run:withapi": "dotnet run --project Tsuki.csproj -p:EnablePlaybackApi=true",
-    "build": "dotnet build Tsuki.csproj -c Release",
-    "rebuild": "dotnet build Tsuki.csproj -c Release --no-incremental",
+    "build": "dotnet build Tsuki.slnx -c Release",
+    "rebuild": "dotnet build Tsuki.slnx -c Release --no-incremental",
+    "test": "dotnet test Tsuki.slnx",
+    "test:withapi": "dotnet test Tsuki.slnx -p:EnablePlaybackApi=true",
     "publish": "node scripts/publish.mjs",
-    "upgrade": "dotnet package update --project Tsuki.csproj"
+    "upgrade": "dotnet package update --project Tsuki.slnx"
   }
 }
