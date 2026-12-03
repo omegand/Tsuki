@@ -1,1 +1,3 @@
-None
+1. Add shuffle button
+2. Add loop-currrent button
+3. Add "launch on xxx" setting
