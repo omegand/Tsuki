@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Backends.MiniAudio.Enums;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Components;
 using SoundFlow.Enums;
@@ -40,8 +42,13 @@ internal sealed class MusicPlayer : IAudioPlayerService
     public TimeSpan Duration { get; private set; }
 
     public MusicPlayer()
+        : this(backendPriority: null)
     {
-        _engine = new MiniAudioEngine();
+    }
+
+    internal MusicPlayer(IEnumerable<MiniAudioBackend>? backendPriority)
+    {
+        _engine = new MiniAudioEngine(backendPriority);
         _engine.RegisterCodecFactory(new FFmpegCodecFactory());
     }
 

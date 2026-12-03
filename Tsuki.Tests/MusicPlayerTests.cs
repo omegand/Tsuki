@@ -1,5 +1,6 @@
 using System.IO;
 using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Backends.MiniAudio.Enums;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Metadata.Models;
 using SoundFlow.Providers;
@@ -18,7 +19,7 @@ public sealed class MusicPlayerTests
         {
             WriteSineWav(tempFile, sampleRate: 44100, channels: 2, seconds: 1);
 
-            using var engine = new MiniAudioEngine();
+            using var engine = new MiniAudioEngine([MiniAudioBackend.Null]);
             engine.RegisterCodecFactory(new FFmpegCodecFactory());
             using var stream = File.OpenRead(tempFile);
             using var provider = new ChunkedDataProvider(
@@ -64,7 +65,7 @@ public sealed class MusicPlayerTests
             // 60 seconds, 48 kHz, stereo 16-bit PCM (~11 MB on disk, ~22 MB decoded float[] if buffered).
             WriteSilentWav(tempFile, sampleRate: 48000, channels: 2, seconds: 60);
 
-            using var player = new MusicPlayer();
+            using var player = new MusicPlayer([MiniAudioBackend.Null]);
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
