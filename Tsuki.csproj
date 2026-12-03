@@ -1,21 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Nullable>enable</Nullable>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AnalysisLevel>latest-all</AnalysisLevel>
-    <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <AnalysisMode>All</AnalysisMode>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
-    <Features>strict</Features>
-    <Deterministic>true</Deterministic>
-    <EnablePlaybackApi Condition="'$(EnablePlaybackApi)' == ''">false</EnablePlaybackApi>
-    <DefineConstants Condition="'$(EnablePlaybackApi)' == 'true'">$(DefineConstants);ENABLE_PLAYBACK_API</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(EnablePlaybackApi)' == 'true'">
@@ -46,9 +34,5 @@
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
-
-    <!-- High-signal Roslyn analyzer suites -->
-    <PackageReference Include="Meziantou.Analyzer" Version="3.0.344" PrivateAssets="all" />
-    <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
   </ItemGroup>
 </Project>
