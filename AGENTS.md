@@ -36,7 +36,6 @@ Sandbox/          # [TBD] Test files, experimental prototypes, and scratchpads
 * **Regression Tests for New Features:** Every new feature must include backing regression tests covering its core behavior and edge cases so later iterations do not break it.
 * **Assembly Inspection:** Use the globally installed `ilspycmd` .NET tool to inspect compiled assemblies when needed.
 
-```
 
 ## 4. Optional Playback API
 
