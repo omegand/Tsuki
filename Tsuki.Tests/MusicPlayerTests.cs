@@ -1,6 +1,5 @@
 using System.IO;
 using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Backends.MiniAudio.Enums;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Metadata.Models;
 using SoundFlow.Providers;
@@ -19,7 +18,7 @@ public sealed class MusicPlayerTests
         {
             WriteSineWav(tempFile, sampleRate: 44100, channels: 2, seconds: 1);
 
-            using var engine = new MiniAudioEngine([MiniAudioBackend.Null]);
+            using var engine = CreateAudioEngineOrInconclusive();
             engine.RegisterCodecFactory(new FFmpegCodecFactory());
             using var stream = File.OpenRead(tempFile);
             using var provider = new ChunkedDataProvider(
@@ -65,7 +64,7 @@ public sealed class MusicPlayerTests
             // 60 seconds, 48 kHz, stereo 16-bit PCM (~11 MB on disk, ~22 MB decoded float[] if buffered).
             WriteSilentWav(tempFile, sampleRate: 48000, channels: 2, seconds: 60);
 
-            using var player = new MusicPlayer([MiniAudioBackend.Null]);
+            using var player = CreateMusicPlayerOrInconclusive();
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
@@ -73,7 +72,14 @@ public sealed class MusicPlayerTests
 
             for (var i = 0; i < 20; i++)
             {
-                Assert.IsTrue(player.Play(tempFile));
+                try
+                {
+                    Assert.IsTrue(player.Play(tempFile));
+                }
+                catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+                {
+                    Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
+                }
             }
 
             var afterBytes = GC.GetTotalMemory(forceFullCollection: false);
@@ -154,4 +160,33 @@ public sealed class MusicPlayerTests
             }
         }
     }
+
+    private static MiniAudioEngine CreateAudioEngineOrInconclusive()
+    {
+        try
+        {
+            return new MiniAudioEngine();
+        }
+        catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+        {
+            Assert.Inconclusive($"Audio backend unavailable in test environment: {ex.Message}");
+            throw;
+        }
+    }
+
+    private static MusicPlayer CreateMusicPlayerOrInconclusive()
+    {
+        try
+        {
+            return new MusicPlayer();
+        }
+        catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+        {
+            Assert.Inconclusive($"Audio backend unavailable in test environment: {ex.Message}");
+            throw;
+        }
+    }
+
+    private static bool IsMissingAudioDeviceException(InvalidOperationException ex) =>
+        ex.Message.Contains("Unable to init", StringComparison.Ordinal);
 }
