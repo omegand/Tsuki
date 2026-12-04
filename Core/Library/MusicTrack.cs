@@ -3,6 +3,8 @@ using System.IO;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Tsuki.Common.Formatting;
+
 namespace Tsuki.Core.Library;
 
 internal sealed partial class MusicTrack : ObservableObject
@@ -14,13 +16,19 @@ internal sealed partial class MusicTrack : ObservableObject
     public string DisplayName { get; }
 
     public string Artist { get; }
+    public string DurationText => TimeFormatter.FormatOptional(Duration);
+    public bool HasDuration => Duration is { } duration && duration > TimeSpan.Zero;
+
+    [ObservableProperty]
+    private TimeSpan? _duration;
 
     public bool HasArtist => Artist.Length > 0;
 
     public MusicTrack(
         string filePath,
         string? title = null,
-        string? artist = null)
+        string? artist = null,
+        TimeSpan? duration = null)
     {
         FilePath = filePath;
         Name = Path.GetFileName(filePath);
@@ -28,6 +36,7 @@ internal sealed partial class MusicTrack : ObservableObject
         var (filenameArtist, filenameTitle) = ParseFilename(filePath);
         DisplayName = FirstNonEmpty(title, filenameTitle);
         Artist = FirstNonEmpty(artist, filenameArtist);
+        Duration = duration.HasValue && duration.Value > TimeSpan.Zero ? duration : null;
     }
 
     private static (string Artist, string Title) ParseFilename(string filePath)
@@ -56,6 +65,12 @@ internal sealed partial class MusicTrack : ObservableObject
 
     [ObservableProperty]
     private bool _isPlaying;
+
+    partial void OnDurationChanged(TimeSpan? value)
+    {
+        OnPropertyChanged(nameof(DurationText));
+        OnPropertyChanged(nameof(HasDuration));
+    }
 
     private static bool IsDownloadId(string value)
     {

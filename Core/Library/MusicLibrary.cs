@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using SoundFlow.Metadata;
 using SoundFlow.Metadata.Models;
 
+using Tsuki.Core.Audio;
+
 namespace Tsuki.Core.Library;
 
 internal sealed class MusicLibrary : IMusicLibrary
@@ -52,6 +54,7 @@ internal sealed class MusicLibrary : IMusicLibrary
         return new MusicTrack(
             path,
             info?.Tags?.Title,
-            info?.Tags?.Artist);
+            info?.Tags?.Artist,
+            info?.Duration is { } duration && TrackDurationValidator.IsPlausible(path, duration) ? duration : null);
     }
 }

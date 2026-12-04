@@ -38,12 +38,15 @@ internal sealed class TsukiApplication : Application
         {
             var dispatcher = new AvaloniaMainThreadDispatcher();
             var settingsStore = new SqliteSettingsStore();
+            var durationResolver = new TrackDurationResolver();
             var viewModel = new MainWindowViewModel(
                 new MusicLibrary(),
-                new MusicPlayer(),
+                new MusicPlayer(durationResolver),
                 dispatcher,
                 settingsStore,
-                CreateGlobalHotkeyService(OperatingSystem.IsWindows()));
+                CreateGlobalHotkeyService(OperatingSystem.IsWindows()),
+                new SqliteTrackDurationCache(),
+                durationResolver);
 
 #if ENABLE_PLAYBACK_API
             var apiHost = new PlaybackApiHost(

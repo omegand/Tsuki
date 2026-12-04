@@ -65,4 +65,17 @@ public sealed class MusicTrackTests
 
         Assert.AreEqual(0, notificationCount);
     }
+
+    [TestMethod]
+    public void Duration_UpdatesDurationTextAndNotification()
+    {
+        var track = new MusicTrack("song.mp3");
+        var changed = new List<string?>();
+        track.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        track.Duration = TimeSpan.FromMinutes(3) + TimeSpan.FromSeconds(5);
+
+        Assert.AreEqual("3:05", track.DurationText, StringComparer.Ordinal);
+        CollectionAssert.AreEqual(new[] { nameof(MusicTrack.Duration), nameof(MusicTrack.DurationText), nameof(MusicTrack.HasDuration) }, changed);
+    }
 }
