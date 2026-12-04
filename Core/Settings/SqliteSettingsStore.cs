@@ -1,12 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 
 namespace Tsuki.Core.Settings;
 
+[SuppressMessage(
+    "Design",
+    "CA1001:Types that own disposable fields should be disposable",
+    Justification = "The store lives for the application lifetime, and the initialization semaphore owns no unmanaged resources.")]
 internal sealed class SqliteSettingsStore : ISettingsStore
 {
     private const string LastMusicFolderKey = "last_music_folder";
@@ -21,6 +27,8 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     private const string PlayPauseShortcutKey = "play_pause_shortcut";
     private const string NextShortcutKey = "next_shortcut";
     private readonly string _databasePath;
+    private readonly SemaphoreSlim _initializationLock = new(1, 1);
+    private int _isInitialized;
 
     public SqliteSettingsStore()
         : this(Path.Combine(
@@ -292,11 +300,40 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     private async Task<SqliteConnection> OpenConnectionAsync()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
+        await EnsureInitializedAsync().ConfigureAwait(false);
 
         var connection = new SqliteConnection($"Data Source={_databasePath}");
         try
         {
+            await connection.OpenAsync().ConfigureAwait(false);
+            return connection;
+        }
+        catch
+        {
+            await connection.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private async Task EnsureInitializedAsync()
+    {
+        if (Volatile.Read(ref _isInitialized) != 0)
+        {
+            return;
+        }
+
+        await _initializationLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (Volatile.Read(ref _isInitialized) != 0)
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
+
+            var connection = new SqliteConnection($"Data Source={_databasePath}");
+            await using var connectionLifetime = connection.ConfigureAwait(false);
             await connection.OpenAsync().ConfigureAwait(false);
 
             var command = connection.CreateCommand();
@@ -308,12 +345,11 @@ internal sealed class SqliteSettingsStore : ISettingsStore
                 ");";
             _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
 
-            return connection;
+            Volatile.Write(ref _isInitialized, 1);
         }
-        catch
+        finally
         {
-            await connection.DisposeAsync().ConfigureAwait(false);
-            throw;
+            _ = _initializationLock.Release();
         }
     }
 

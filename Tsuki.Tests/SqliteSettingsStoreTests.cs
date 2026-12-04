@@ -120,10 +120,10 @@ public sealed class SqliteSettingsStoreTests
         var store = database.Store;
 
         await store.SetIsMutedAsync(isMuted: true).ConfigureAwait(false);
-        Assert.AreEqual(true, await store.GetIsMutedAsync().ConfigureAwait(false));
+        Assert.IsTrue(await store.GetIsMutedAsync().ConfigureAwait(false));
 
         await store.SetIsMutedAsync(isMuted: false).ConfigureAwait(false);
-        Assert.AreEqual(false, await store.GetIsMutedAsync().ConfigureAwait(false));
+        Assert.IsFalse(await store.GetIsMutedAsync().ConfigureAwait(false));
 
         using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
         await connection.OpenAsync().ConfigureAwait(false);
@@ -160,7 +160,7 @@ public sealed class SqliteSettingsStoreTests
         Assert.AreEqual(10, window.X);
         Assert.AreEqual(20, window.Y);
         Assert.AreEqual(42.5, snapshot.Volume);
-        Assert.AreEqual(true, snapshot.IsMuted);
+        Assert.IsTrue(snapshot.IsMuted);
         Assert.AreEqual("Alt+Left", shortcuts.Previous, StringComparer.Ordinal);
         Assert.AreEqual("Alt+P", shortcuts.PlayPause, StringComparer.Ordinal);
         Assert.AreEqual("Alt+Right", shortcuts.Next, StringComparer.Ordinal);
@@ -194,6 +194,42 @@ public sealed class SqliteSettingsStoreTests
         Assert.AreEqual(100, await store.GetWindowWidthAsync().ConfigureAwait(false));
         Assert.IsNull(await store.GetVolumeAsync().ConfigureAwait(false));
         Assert.IsNull(await store.GetIsMutedAsync().ConfigureAwait(false));
+    }
+
+    [TestMethod]
+    public async Task Initialization_RunsOnlyOncePerStoreInstance()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+        Assert.IsNull(await store.GetVolumeAsync().ConfigureAwait(false));
+
+        using (var connection = new SqliteConnection($"Data Source={database.DatabasePath}"))
+        {
+            await connection.OpenAsync().ConfigureAwait(false);
+            using var command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE settings;";
+            _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        }
+
+        _ = await Assert.ThrowsExactlyAsync<SqliteException>(
+            store.GetVolumeAsync).ConfigureAwait(false);
+
+        var newStore = database.Store;
+        Assert.IsNull(await newStore.GetVolumeAsync().ConfigureAwait(false));
+    }
+
+    [TestMethod]
+    public async Task ConcurrentFirstUse_InitializesWithoutFailures()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+
+        var writes = Enumerable.Range(0, 20)
+            .Select(index => store.SetVolumeAsync(index))
+            .ToArray();
+        await Task.WhenAll(writes).ConfigureAwait(false);
+
+        Assert.IsNotNull(await store.GetVolumeAsync().ConfigureAwait(false));
     }
 
     [TestMethod]
