@@ -27,7 +27,6 @@ public sealed class MusicPlayerTests
                 new ReadOptions
                 {
                     ReadTags = false,
-                    ReadAlbumArt = false,
                     DurationAccuracy = DurationAccuracy.AccurateScan,
                 },
                 chunkSize: 44100);
@@ -91,6 +90,100 @@ public sealed class MusicPlayerTests
 
             player.Seek(TimeSpan.FromSeconds(30));
             Assert.IsGreaterThanOrEqualTo(29d, player.Position.TotalSeconds);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Play_RapidTrackSwitchesReleasePreviousFileHandles()
+    {
+        var firstFile = Path.Combine(Path.GetTempPath(), $"tsuki-switch-a-{Guid.NewGuid():N}.wav");
+        var secondFile = Path.Combine(Path.GetTempPath(), $"tsuki-switch-b-{Guid.NewGuid():N}.wav");
+        try
+        {
+            WriteSilentWav(firstFile, sampleRate: 44100, channels: 2, seconds: 1);
+            WriteSilentWav(secondFile, sampleRate: 44100, channels: 2, seconds: 1);
+
+            using var player = CreateMusicPlayerOrInconclusive();
+            try
+            {
+                Assert.IsTrue(player.Play(firstFile));
+                Assert.IsTrue(player.Play(secondFile));
+            }
+            catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+            {
+                Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
+            }
+
+            using (File.Open(firstFile, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+            }
+
+            player.Stop();
+
+            using (File.Open(secondFile, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+            }
+        }
+        finally
+        {
+            if (File.Exists(firstFile))
+            {
+                File.Delete(firstFile);
+            }
+
+            if (File.Exists(secondFile))
+            {
+                File.Delete(secondFile);
+            }
+        }
+    }
+
+    [TestMethod]
+    public async Task PositionTimer_StopsWhilePausedAndStopped()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"tsuki-timer-test-{Guid.NewGuid():N}.wav");
+        try
+        {
+            WriteSilentWav(tempFile, sampleRate: 44100, channels: 2, seconds: 5);
+
+            using var player = CreateMusicPlayerOrInconclusive();
+            try
+            {
+                Assert.IsTrue(player.Play(tempFile));
+            }
+            catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+            {
+                Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
+            }
+
+            var positionUpdates = 0;
+            player.PositionChanged += (_, _) => Interlocked.Increment(ref positionUpdates);
+
+            await Task.Delay(700).ConfigureAwait(false);
+            Assert.IsGreaterThan(0, Volatile.Read(ref positionUpdates));
+
+            player.Pause();
+            await Task.Delay(150).ConfigureAwait(false);
+            var pausedUpdates = Volatile.Read(ref positionUpdates);
+            await Task.Delay(600).ConfigureAwait(false);
+            Assert.AreEqual(pausedUpdates, Volatile.Read(ref positionUpdates));
+
+            player.Resume();
+            await Task.Delay(700).ConfigureAwait(false);
+            Assert.IsGreaterThan(pausedUpdates, Volatile.Read(ref positionUpdates));
+
+            player.Stop();
+            await Task.Delay(150).ConfigureAwait(false);
+            var stoppedUpdates = Volatile.Read(ref positionUpdates);
+            await Task.Delay(600).ConfigureAwait(false);
+            Assert.AreEqual(stoppedUpdates, Volatile.Read(ref positionUpdates));
         }
         finally
         {

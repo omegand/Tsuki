@@ -5,8 +5,14 @@ namespace Tsuki.Tests;
 internal sealed class StubAudioPlayer : IAudioPlayerService
 {
     private readonly List<string> _playedPaths = [];
+    private EventHandler<TimeSpan>? _positionChanged;
 
     public event EventHandler? EndReached;
+    public event EventHandler<TimeSpan>? PositionChanged
+    {
+        add => _positionChanged += value;
+        remove => _positionChanged -= value;
+    }
 
     public IReadOnlyList<string> PlayedPaths => _playedPaths;
     public bool IsPlaying { get; private set; }
@@ -22,6 +28,7 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
     public int ResumeCount { get; private set; }
     public List<TimeSpan> SoughtPositions { get; } = [];
     public bool IsDisposed { get; private set; }
+    public int PositionChangedSubscriberCount => _positionChanged?.GetInvocationList().Length ?? 0;
 
     public bool Play(string filePath)
     {
@@ -66,6 +73,12 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
     public void RaiseEndReached()
     {
         EndReached?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void RaisePositionChanged(TimeSpan position)
+    {
+        Position = position;
+        _positionChanged?.Invoke(this, position);
     }
 
     public void Dispose()

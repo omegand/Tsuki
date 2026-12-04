@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Threading;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
@@ -12,18 +13,19 @@ using SoundFlow.Structs;
 
 namespace Tsuki.Core.Audio;
 
-[SuppressMessage(
-    "Reliability",
-    "CA2213:Disposable fields should be disposed",
-    Justification = "Dispose calls Stop, which unsubscribes and disposes the active SoundPlayer.")]
 internal sealed class MusicPlayer : IAudioPlayerService
 {
     private readonly MiniAudioEngine _engine;
+    private readonly Timer _positionTimer;
     private AudioPlaybackDevice? _device;
     private SoundPlayer? _player;
+    private ChunkedDataProvider? _provider;
+    private FileStream? _stream;
+    private int _disposed;
     private bool _playbackEnded;
 
     public event EventHandler? EndReached;
+    public event EventHandler<TimeSpan>? PositionChanged;
 
     public bool IsPlaying => _player?.State == PlaybackState.Playing;
     public bool IsPaused => _player?.State == PlaybackState.Paused;
@@ -43,25 +45,25 @@ internal sealed class MusicPlayer : IAudioPlayerService
     {
         _engine = new MiniAudioEngine();
         _engine.RegisterCodecFactory(new FFmpegCodecFactory());
+        _positionTimer = new Timer(
+            callback: UpdatePosition,
+            state: null,
+            dueTime: Timeout.InfiniteTimeSpan,
+            period: Timeout.InfiniteTimeSpan);
     }
 
-    [SuppressMessage(
-        "Reliability",
-        "CA2000:Dispose objects before losing scope",
-        Justification = "SoundPlayerBase.Dispose owns and disposes the provider (and its underlying stream); this method disposes it if ownership transfer fails.")]
     public bool Play(string filePath)
     {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         Stop();
         _playbackEnded = false;
 
-        var provider = OpenDataProvider(filePath);
-        var providerTransferred = false;
         try
         {
+            var provider = OpenDataProvider(filePath);
             var playbackFormat = GetPlaybackFormat(provider);
             var device = EnsurePlaybackDevice(playbackFormat);
             var player = new SoundPlayer(_engine, playbackFormat, provider);
-            providerTransferred = true;
             try
             {
                 player.Volume = Volume;
@@ -76,24 +78,25 @@ internal sealed class MusicPlayer : IAudioPlayerService
             {
                 player.PlaybackEnded -= HandlePlaybackEnded;
                 player.Dispose();
+                _player = null;
                 throw;
             }
 
+            StartPositionUpdates();
+            PositionChanged?.Invoke(this, TimeSpan.Zero);
             return true;
         }
-        finally
+        catch
         {
-            if (!providerTransferred)
-            {
-                provider.Dispose();
-            }
+            DisposePlaybackResources();
+            throw;
         }
     }
 
     [SuppressMessage(
         "Reliability",
         "CA2000:Dispose objects before losing scope",
-        Justification = "ChunkedDataProvider.Dispose owns and disposes the stream; this method disposes the stream if provider construction fails.")]
+        Justification = "ChunkedDataProvider owns the stream; the stream is disposed if provider construction fails.")]
     private ChunkedDataProvider OpenDataProvider(string filePath)
     {
         var stream = new FileStream(
@@ -105,16 +108,18 @@ internal sealed class MusicPlayer : IAudioPlayerService
             FileOptions.RandomAccess);
         try
         {
-            return new ChunkedDataProvider(
+            var provider = new ChunkedDataProvider(
                 engine: _engine,
                 stream: stream,
                 options: new ReadOptions
                 {
                     ReadTags = false,
-                    ReadAlbumArt = false,
                     DurationAccuracy = DurationAccuracy.AccurateScan,
                 },
                 chunkSize: 44100);
+            _stream = stream;
+            _provider = provider;
+            return provider;
         }
         catch
         {
@@ -181,11 +186,14 @@ internal sealed class MusicPlayer : IAudioPlayerService
     public void Pause()
     {
         _player?.Pause();
+        StopPositionUpdates();
     }
 
     public void Resume()
     {
         _player?.Play();
+        StartPositionUpdates();
+        PositionChanged?.Invoke(this, Position);
     }
 
     public void Seek(TimeSpan position)
@@ -193,11 +201,13 @@ internal sealed class MusicPlayer : IAudioPlayerService
         if (_player is not null)
         {
             _ = _player.Seek(time: position, seekOrigin: SeekOrigin.Begin);
+            PositionChanged?.Invoke(this, position);
         }
     }
 
     public void Stop()
     {
+        StopPositionUpdates();
         _playbackEnded = false;
 
         if (_device?.IsRunning == true)
@@ -205,15 +215,23 @@ internal sealed class MusicPlayer : IAudioPlayerService
             _device.Stop();
         }
 
-        if (_player is not { } player)
+        DisposePlaybackResources();
+    }
+
+    private void DisposePlaybackResources()
+    {
+        if (_player is { } player)
         {
-            return;
+            player.PlaybackEnded -= HandlePlaybackEnded;
+            _device?.MasterMixer.RemoveComponent(player);
+            player.Dispose();
+            _player = null;
         }
 
-        player.PlaybackEnded -= HandlePlaybackEnded;
-        _device?.MasterMixer.RemoveComponent(player);
-        player.Dispose();
-        _player = null;
+        _provider?.Dispose();
+        _provider = null;
+        _stream?.Dispose();
+        _stream = null;
     }
 
     private void HandlePlaybackEnded(object? sender, EventArgs e)
@@ -224,13 +242,44 @@ internal sealed class MusicPlayer : IAudioPlayerService
         }
 
         _playbackEnded = true;
+        StopPositionUpdates();
         EndReached?.Invoke(this, e);
+    }
+
+    private void StartPositionUpdates()
+    {
+        if (Volatile.Read(ref _disposed) == 0 && IsPlaying && !_playbackEnded)
+        {
+            _ = _positionTimer.Change(TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250));
+        }
+    }
+
+    private void StopPositionUpdates()
+    {
+        _ = _positionTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+    }
+
+    private void UpdatePosition(object? state)
+    {
+        if (Volatile.Read(ref _disposed) != 0 || !IsPlaying || _playbackEnded)
+        {
+            return;
+        }
+
+        PositionChanged?.Invoke(this, Position);
     }
 
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         Stop();
+        _positionTimer.Dispose();
         _device?.Dispose();
+        _device = null;
         _engine.Dispose();
     }
 }
