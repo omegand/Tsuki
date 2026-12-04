@@ -1,6 +1,7 @@
-using Avalonia.Input;
 using System;
 using System.Collections.Generic;
+
+using Avalonia.Input;
 
 namespace Tsuki.Features.Player;
 

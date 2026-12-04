@@ -1,7 +1,9 @@
-﻿using Avalonia;
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
+
+using Avalonia;
+
 using Tsuki.App;
 
 namespace Tsuki;

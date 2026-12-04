@@ -1,7 +1,8 @@
-using Avalonia.Input;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+
+using Avalonia.Input;
 
 namespace Tsuki.Core.Input;
 

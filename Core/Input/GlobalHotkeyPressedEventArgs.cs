@@ -1,5 +1,6 @@
-using Avalonia.Input;
 using System;
+
+using Avalonia.Input;
 
 namespace Tsuki.Core.Input;
 
