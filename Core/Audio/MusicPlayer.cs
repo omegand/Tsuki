@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 
-
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
@@ -18,6 +17,7 @@ namespace Tsuki.Core.Audio;
 internal sealed class MusicPlayer : IAudioPlayerService
 {
     private readonly MiniAudioEngine _engine;
+    private readonly ITrackDurationResolver _durationResolver;
     private readonly Timer _positionTimer;
     private readonly Lock _stateLock = new();
     private readonly Lock _timerLock = new();
@@ -45,8 +45,9 @@ internal sealed class MusicPlayer : IAudioPlayerService
     public TimeSpan Position => TimeSpan.FromSeconds(_player?.Time ?? 0f);
     public TimeSpan Duration { get; private set; }
 
-    public MusicPlayer()
+    public MusicPlayer(ITrackDurationResolver? durationResolver = null)
     {
+        _durationResolver = durationResolver ?? new TrackDurationResolver();
         _engine = new MiniAudioEngine();
         _engine.RegisterCodecFactory(new FFmpegCodecFactory());
         _positionTimer = new Timer(
@@ -56,7 +57,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
             period: Timeout.InfiniteTimeSpan);
     }
 
-    public bool Play(string filePath)
+    public bool Play(string filePath, TimeSpan? knownDuration = null)
     {
         lock (_stateLock)
         {
@@ -66,15 +67,18 @@ internal sealed class MusicPlayer : IAudioPlayerService
             try
             {
                 var provider = OpenDataProvider(filePath);
-                var playbackFormat = GetPlaybackFormat(provider);
+                var playbackFormat = GetPlaybackFormat(provider, filePath, knownDuration);
                 var device = EnsurePlaybackDevice(playbackFormat);
                 var player = new SoundPlayer(_engine, playbackFormat, provider);
                 try
                 {
                     player.Volume = Volume;
-                    if (Duration <= TimeSpan.Zero)
+                    if (Duration <= TimeSpan.Zero && double.IsFinite(player.Duration) && player.Duration > 0)
                     {
-                        Duration = TimeSpan.FromSeconds(player.Duration);
+                        var playerDuration = TimeSpan.FromSeconds(player.Duration);
+                        Duration = TrackDurationValidator.IsPlausible(filePath, playerDuration)
+                            ? playerDuration
+                            : TimeSpan.Zero;
                     }
 
                     StartPlayer(player, device);
@@ -135,7 +139,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         }
     }
 
-    private AudioFormat GetPlaybackFormat(ChunkedDataProvider provider)
+    private AudioFormat GetPlaybackFormat(ChunkedDataProvider provider, string filePath, TimeSpan? knownDuration)
     {
         var playbackFormat = AudioFormat.DvdHq;
         var formatInfo = provider.FormatInfo;
@@ -144,7 +148,30 @@ internal sealed class MusicPlayer : IAudioPlayerService
             ? formatInfo.ChannelCount
             : playbackFormat.Channels;
         playbackFormat.Layout = AudioFormat.GetLayoutFromChannels(playbackFormat.Channels);
-        Duration = formatInfo?.Duration ?? TimeSpan.Zero;
+        var duration = formatInfo?.Duration ?? TimeSpan.Zero;
+        if (!TrackDurationValidator.IsPlausible(filePath, duration)
+            && knownDuration is { } cachedDuration
+            && TrackDurationValidator.IsPlausible(filePath, cachedDuration))
+        {
+            duration = cachedDuration;
+            if (formatInfo is not null) formatInfo.Duration = duration;
+        }
+        if (!TrackDurationValidator.IsPlausible(filePath, duration))
+        {
+            Monitor.Exit(_stateLock);
+            try
+            {
+                duration = _durationResolver.ResolveAsync(filePath, CancellationToken.None).GetAwaiter().GetResult() ?? TimeSpan.Zero;
+            }
+            finally { Monitor.Enter(_stateLock); }
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+            if (formatInfo is not null && TrackDurationValidator.IsPlausible(filePath, duration))
+            {
+                formatInfo.Duration = duration;
+            }
+        }
+
+        Duration = TrackDurationValidator.IsPlausible(filePath, duration) ? duration : TimeSpan.Zero;
         return playbackFormat;
     }
 

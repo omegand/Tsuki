@@ -27,3 +27,11 @@ Non-Windows builds use `NoOpGlobalHotkeyService` so startup does not try to P/In
 `StreamDataProvider(AudioEngine, Stream, ReadOptions?)` derives the decoder `SampleFormat` from `FormatInfo.BitsPerSample` (e.g., `S16` for 16-bit `.wav` / `.flac` / ALAC `.m4a`), while `FFmpegDecoder.Decode(Span<float>)` writes raw PCM without converting `S16` to `F32`, causing crackling/`NaN` output and unbuffered audio-thread reads.
 
 Use `ChunkedDataProvider` (e.g., `chunkSize: 44100`), which forces `SampleFormat.F32` and buffers chunks in `ArrayPool<float>`. See [MusicPlayer.cs](./Core/Audio/MusicPlayer.cs).
+
+## WebM duration and seeking
+
+SoundFlow may return no metadata duration for WebM/Opus files, and `FFmpegDecoder.Length` can be negative or wildly too large. `ChunkedDataProvider.Length` is calculated from `FormatInfo.Duration`, and `SoundPlayer.Time` and seeking depend on that length. Correcting only the app's displayed duration does not fix playback position or seeking.
+
+Probe with `FFmpegCodecFactory.TryCreateDecoder` (the format-specific `CreateDecoder` may return `null` for WebM). Treat decoder length as a hint: validate it against file size, then count decoded float samples when it is invalid. Duration from decoded samples is `(sampleCount / channels) / sampleRate`.
+
+Before creating `SoundPlayer`, write the resolved duration back to `ChunkedDataProvider.FormatInfo.Duration`. That updates the provider's sample length so playback time and seeking use the same duration shown by the UI. See [TrackDurationResolver.cs](./Core/Audio/TrackDurationResolver.cs), [TrackDurationValidator.cs](./Core/Audio/TrackDurationValidator.cs), and [MusicPlayer.cs](./Core/Audio/MusicPlayer.cs).

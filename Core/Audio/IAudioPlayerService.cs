@@ -19,7 +19,7 @@ internal interface IAudioPlayerService : IDisposable
     TimeSpan Position { get; }
     TimeSpan Duration { get; }
 
-    bool Play(string filePath);
+    bool Play(string filePath, TimeSpan? knownDuration = null);
     void Pause();
     void Resume();
     void Stop();

@@ -30,7 +30,7 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
     public bool IsDisposed { get; private set; }
     public int PositionChangedSubscriberCount => _positionChanged?.GetInvocationList().Length ?? 0;
 
-    public bool Play(string filePath)
+    public bool Play(string filePath, TimeSpan? knownDuration = null)
     {
         _playedPaths.Add(filePath);
         if (PlayException is not null)
