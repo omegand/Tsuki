@@ -14,7 +14,7 @@ RepeatButton ignores `BorderBrush` and `BorderThickness`; debug outlines require
 
 Windows global hotkeys use a `WH_KEYBOARD_LL` low-level hook because the shortcut editor accepts arbitrary Avalonia key combinations, including bare keys and keys that `RegisterHotKey` cannot represent. `RegisterHotKey` also requires an HWND/message-pump target, while the hook works without a window.
 
-The hook callback does no blocking work: it maps the virtual key, reads the current modifier state, and raises `KeyPressed`. `MainWindowViewModel` immediately posts the action to the UI dispatcher. Keep it that way; Windows can silently unhook a low-level hook if its callback stalls for roughly 300 ms.
+The hook callback does no blocking work: it maps the virtual key, reads the current modifier state, and raises `KeyPressed`. `MainWindowViewModel` drops keys that do not match a configured shortcut and posts only matches to the UI dispatcher. Keep it that way; Windows can silently unhook a low-level hook if its callback stalls for roughly 300 ms.
 
 Non-Windows builds use `NoOpGlobalHotkeyService` so startup does not try to P/Invoke `user32.dll`.
 

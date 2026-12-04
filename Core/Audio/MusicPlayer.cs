@@ -17,6 +17,8 @@ internal sealed class MusicPlayer : IAudioPlayerService
 {
     private readonly MiniAudioEngine _engine;
     private readonly Timer _positionTimer;
+    private readonly Lock _stateLock = new();
+    private readonly Lock _timerLock = new();
     private AudioPlaybackDevice? _device;
     private SoundPlayer? _player;
     private ChunkedDataProvider? _provider;
@@ -54,43 +56,46 @@ internal sealed class MusicPlayer : IAudioPlayerService
 
     public bool Play(string filePath)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
-        Stop();
-        _playbackEnded = false;
-
-        try
+        lock (_stateLock)
         {
-            var provider = OpenDataProvider(filePath);
-            var playbackFormat = GetPlaybackFormat(provider);
-            var device = EnsurePlaybackDevice(playbackFormat);
-            var player = new SoundPlayer(_engine, playbackFormat, provider);
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+            StopCore();
+            _playbackEnded = false;
             try
             {
-                player.Volume = Volume;
-                if (Duration <= TimeSpan.Zero)
+                var provider = OpenDataProvider(filePath);
+                var playbackFormat = GetPlaybackFormat(provider);
+                var device = EnsurePlaybackDevice(playbackFormat);
+                var player = new SoundPlayer(_engine, playbackFormat, provider);
+                try
                 {
-                    Duration = TimeSpan.FromSeconds(player.Duration);
+                    player.Volume = Volume;
+                    if (Duration <= TimeSpan.Zero)
+                    {
+                        Duration = TimeSpan.FromSeconds(player.Duration);
+                    }
+
+                    StartPlayer(player, device);
+                }
+                catch
+                {
+                    player.PlaybackEnded -= HandlePlaybackEnded;
+                    player.Dispose();
+                    _player = null;
+                    throw;
                 }
 
-                StartPlayer(player, device);
+                StartPositionUpdates();
             }
             catch
             {
-                player.PlaybackEnded -= HandlePlaybackEnded;
-                player.Dispose();
-                _player = null;
+                DisposePlaybackResources();
                 throw;
             }
+        }
 
-            StartPositionUpdates();
-            PositionChanged?.Invoke(this, TimeSpan.Zero);
-            return true;
-        }
-        catch
-        {
-            DisposePlaybackResources();
-            throw;
-        }
+        PositionChanged?.Invoke(this, TimeSpan.Zero);
+        return true;
     }
 
     [SuppressMessage(
@@ -185,27 +190,63 @@ internal sealed class MusicPlayer : IAudioPlayerService
 
     public void Pause()
     {
-        _player?.Pause();
-        StopPositionUpdates();
+        lock (_stateLock)
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                return;
+            }
+
+            _player?.Pause();
+            StopPositionUpdates();
+        }
     }
 
     public void Resume()
     {
-        _player?.Play();
-        StartPositionUpdates();
+        lock (_stateLock)
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                return;
+            }
+
+            _player?.Play();
+            StartPositionUpdates();
+        }
+
         PositionChanged?.Invoke(this, Position);
     }
 
     public void Seek(TimeSpan position)
     {
-        if (_player is not null)
+        lock (_stateLock)
         {
+            if (Volatile.Read(ref _disposed) != 0 || _player is null)
+            {
+                return;
+            }
+
             _ = _player.Seek(time: position, seekOrigin: SeekOrigin.Begin);
-            PositionChanged?.Invoke(this, position);
         }
+
+        PositionChanged?.Invoke(this, position);
     }
 
     public void Stop()
+    {
+        lock (_stateLock)
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                return;
+            }
+
+            StopCore();
+        }
+    }
+
+    private void StopCore()
     {
         StopPositionUpdates();
         _playbackEnded = false;
@@ -236,7 +277,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
 
     private void HandlePlaybackEnded(object? sender, EventArgs e)
     {
-        if (_playbackEnded)
+        if (Volatile.Read(ref _disposed) != 0 || _playbackEnded)
         {
             return;
         }
@@ -248,15 +289,35 @@ internal sealed class MusicPlayer : IAudioPlayerService
 
     private void StartPositionUpdates()
     {
-        if (Volatile.Read(ref _disposed) == 0 && IsPlaying && !_playbackEnded)
+        if (Volatile.Read(ref _disposed) != 0 || !IsPlaying || _playbackEnded)
         {
-            _ = _positionTimer.Change(TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250));
+            return;
+        }
+
+        lock (_timerLock)
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                return;
+            }
+
+            _ = _positionTimer.Change(
+                TimeSpan.FromMilliseconds(250),
+                TimeSpan.FromMilliseconds(250));
         }
     }
 
     private void StopPositionUpdates()
     {
-        _ = _positionTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        lock (_timerLock)
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                return;
+            }
+
+            _ = _positionTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
     }
 
     private void UpdatePosition(object? state)
@@ -271,15 +332,23 @@ internal sealed class MusicPlayer : IAudioPlayerService
 
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        lock (_stateLock)
         {
-            return;
-        }
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            {
+                return;
+            }
 
-        Stop();
-        _positionTimer.Dispose();
-        _device?.Dispose();
-        _device = null;
-        _engine.Dispose();
+            StopCore();
+
+            lock (_timerLock)
+            {
+                _positionTimer.Dispose();
+            }
+
+            _device?.Dispose();
+            _device = null;
+            _engine.Dispose();
+        }
     }
 }

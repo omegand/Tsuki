@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -11,6 +14,8 @@ namespace Tsuki.Features.Player;
 internal sealed partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
+    private bool _isClosingFinalized;
+    private bool _isClosingInProgress;
 
     internal MainWindow(MainWindowViewModel viewModel)
     {
@@ -31,17 +36,21 @@ internal sealed partial class MainWindow : Window
             var settings = await _viewModel.LoadSettingsAsync().ConfigureAwait(true);
             if (settings is not null)
             {
-                if (settings.Width >= 420)
+                if (WindowPlacement.IsSizeValid(settings.Width, settings.Height, MinWidth, MinHeight))
                 {
                     Width = settings.Width;
-                }
-
-                if (settings.Height >= 320)
-                {
                     Height = settings.Height;
                 }
 
-                Position = new Avalonia.PixelPoint((int)settings.X, (int)settings.Y);
+                var targetPosition = new PixelPoint((int)settings.X, (int)settings.Y);
+                var targetBounds = new PixelRect(
+                    targetPosition,
+                    PixelSize.FromSize(new Size(Width, Height), RenderScaling));
+                IReadOnlyList<PixelRect> workingAreas = [.. Screens.All.Select(screen => screen.WorkingArea)];
+                if (WindowPlacement.IntersectsAnyWorkingArea(targetBounds, workingAreas))
+                {
+                    Position = targetPosition;
+                }
             }
 
             _viewModel.StartGlobalHotkeys(TryGetPlatformHandle()?.Handle);
@@ -60,7 +69,7 @@ internal sealed partial class MainWindow : Window
             return;
         }
 
-        var focusManager = TopLevel.GetTopLevel(this)?.FocusManager;
+        var focusManager = GetTopLevel(this)?.FocusManager;
         _ = focusManager?.Focus(
             element: null,
             method: NavigationMethod.Unspecified,
@@ -82,17 +91,39 @@ internal sealed partial class MainWindow : Window
         "Design",
         "CA1031:Do not catch general exception types",
         Justification = "Async UI lifecycle handlers must not crash the process.")]
-    protected override async void OnClosed(EventArgs e)
+    protected override async void OnClosing(WindowClosingEventArgs e)
     {
+        if (_isClosingFinalized)
+        {
+            base.OnClosing(e);
+            return;
+        }
+
+        if (_isClosingInProgress)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        _isClosingInProgress = true;
+
+        base.OnClosing(e);
+        e.Cancel = true;
+
         try
         {
-            base.OnClosed(e);
             await _viewModel.CloseAsync(
                 new WindowSettings(Width, Height, Position.X, Position.Y)).ConfigureAwait(true);
         }
         catch (Exception exception)
         {
             Debug.WriteLine($"Failed to close the main window cleanly: {exception}");
+        }
+        finally
+        {
+            _isClosingFinalized = true;
+            _isClosingInProgress = false;
+            Close();
         }
     }
 }

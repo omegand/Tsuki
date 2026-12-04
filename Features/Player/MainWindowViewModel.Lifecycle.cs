@@ -58,12 +58,12 @@ internal sealed partial class MainWindowViewModel
 
         _ = Interlocked.Increment(ref _playRequestVersion);
         _searchDebouncer.Dispose();
+        CancelPendingSeek();
         _globalHotkeyService.KeyPressed -= GlobalHotkeyService_KeyPressed;
         _globalHotkeyService.Stop();
         _globalHotkeyService.Dispose();
         _musicPlayer.EndReached -= MusicPlayer_EndReached;
         _musicPlayer.PositionChanged -= MusicPlayer_PositionChanged;
-        _musicPlayer.Stop();
         return true;
     }
 

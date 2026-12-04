@@ -13,8 +13,51 @@ internal sealed partial class MainWindowViewModel
         }
 
         var position = TimeSpan.FromSeconds(Math.Clamp(value, 0, _durationSeconds));
-        _musicPlayer.Seek(position: position);
         PositionText = FormatTime(position);
+        if (_isUserSeeking)
+        {
+            return;
+        }
+
+        _isSeekPending = true;
+        _seekDebouncer.Schedule(() =>
+        {
+            _isSeekPending = false;
+            if (!_isUserSeeking)
+            {
+                _musicPlayer.Seek(position: TimeSpan.FromSeconds(Math.Clamp(PositionSeconds, 0, _durationSeconds)));
+            }
+        });
+    }
+
+    public void BeginSeek()
+    {
+        _seekDebouncer.Dispose();
+        _isSeekPending = false;
+        _isUserSeeking = true;
+    }
+
+    public void CommitSeek()
+    {
+        if (!_isUserSeeking)
+        {
+            return;
+        }
+
+        _isUserSeeking = false;
+        _isSeekPending = false;
+        _seekDebouncer.Dispose();
+        if (DurationSeconds > 0)
+        {
+            _musicPlayer.Seek(TimeSpan.FromSeconds(Math.Clamp(PositionSeconds, 0, DurationSeconds)));
+        }
+    }
+
+    private void CancelPendingSeek()
+    {
+        _seekDebouncer.Dispose();
+        _isSeekPending = false;
+        _isUserSeeking = false;
     }
 
     partial void OnDurationSecondsChanged(double value)
@@ -26,6 +69,11 @@ internal sealed partial class MainWindowViewModel
     {
         _mainThreadDispatcher.Post(() =>
         {
+            if (_isUserSeeking || _isSeekPending)
+            {
+                return;
+            }
+
             var duration = _musicPlayer.Duration;
             _isUpdatingPosition = true;
             DurationSeconds = duration.TotalSeconds;

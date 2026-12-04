@@ -32,6 +32,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private readonly SemaphoreSlim _playbackSemaphore = new(1, 1);
 
     private readonly SearchDebouncer _searchDebouncer;
+    private readonly SearchDebouncer _seekDebouncer;
     private readonly List<MusicTrack> _tracks = [];
     private readonly ReadOnlyCollection<MusicTrack> _tracksView;
     private int _currentTrackIndex = -1;
@@ -39,6 +40,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private int _playRequestVersion;
     private int _disposed;
     private bool _isUpdatingPosition;
+    private bool _isUserSeeking;
+    private bool _isSeekPending;
+    private bool _isApplyingPreferences;
 
     public IReadOnlyList<MusicTrack> Tracks => _tracksView;
     public BulkObservableCollection<MusicTrack> VisibleTracks { get; } = [];
@@ -56,7 +60,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private string _storageStatus = string.Empty;
 
     [ObservableProperty]
-    private string _playButtonText = "Play";
+    private bool _isPlaying;
 
     [ObservableProperty]
     private double _positionSeconds;
@@ -98,8 +102,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     public string PlaybackBadge => GetPlaybackBadge(PlaybackStatus);
 
-    public bool IsPlaying => string.Equals(PlayButtonText, "Pause", StringComparison.Ordinal);
-
     public MainWindowViewModel(
         IMusicLibrary musicLibrary,
         IAudioPlayerService musicPlayer,
@@ -115,35 +117,52 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         _searchDebouncer = new SearchDebouncer(
             mainThreadDispatcher,
             TimeSpan.FromMilliseconds(120));
+        _seekDebouncer = new SearchDebouncer(
+            mainThreadDispatcher,
+            TimeSpan.FromMilliseconds(150));
         _tracksView = _tracks.AsReadOnly();
+        _parsedPreviousShortcut = PlayerShortcut.Parse(PreviousShortcut);
+        _parsedPlayPauseShortcut = PlayerShortcut.Parse(PlayPauseShortcut);
+        _parsedNextShortcut = PlayerShortcut.Parse(NextShortcut);
         _musicPlayer.EndReached += MusicPlayer_EndReached;
         _musicPlayer.PositionChanged += MusicPlayer_PositionChanged;
     }
 
     public async Task<bool> LoadFolderAsync(string folderPath)
     {
+        CancelPendingSeek();
         FolderStatus = "Scanning folder...";
 
         try
         {
             var files = await _musicLibrary.ScanAsync(folderPath).ConfigureAwait(true);
 
-            _musicPlayer.Stop();
-            ClearPlayingTrack();
-            _loadedTrackIndex = -1;
-            _currentTrackIndex = -1;
-            SelectedTrack = null;
-            NowPlayingTrack = null;
-            _tracks.Clear();
-            _tracks.AddRange(files);
-            ResetPosition();
+            _ = Interlocked.Increment(ref _playRequestVersion);
+            await _playbackSemaphore.WaitAsync().ConfigureAwait(true);
+            try
+            {
+                _musicPlayer.Stop();
+                ClearPlayingTrack();
+                _loadedTrackIndex = -1;
+                _currentTrackIndex = -1;
+                SelectedTrack = null;
+                NowPlayingTrack = null;
+                _tracks.Clear();
+                _tracks.AddRange(files);
+                ResetPosition();
 
-            RefreshVisibleTracks();
-            FolderStatus = folderPath;
-            PlaybackStatus = files.Length == 0
-                ? "No supported music files found"
-                : "Select a track, then press Play";
-            PlayButtonText = "Play";
+                RefreshVisibleTracks();
+                FolderStatus = folderPath;
+                PlaybackStatus = files.Length == 0
+                    ? "No supported music files found"
+                    : "Select a track, then press Play";
+                IsPlaying = false;
+            }
+            finally
+            {
+                _ = _playbackSemaphore.Release();
+            }
+
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -197,15 +216,11 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
         if (_musicPlayer.IsPlaying && _loadedTrackIndex == _currentTrackIndex)
         {
-            _musicPlayer.Pause();
-            PlayButtonText = "Play";
-            PlaybackStatus = FormatPlaybackStatus("Paused", Tracks[_currentTrackIndex].Name);
+            PausePlayback();
         }
         else if (_musicPlayer.IsPaused && _loadedTrackIndex == _currentTrackIndex)
         {
-            _musicPlayer.Resume();
-            PlayButtonText = "Pause";
-            PlaybackStatus = FormatPlaybackStatus("Playing", Tracks[_currentTrackIndex].Name);
+            ResumePlayback();
         }
         else
         {
@@ -230,7 +245,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         if (value is not null)
         {
             _currentTrackIndex = _tracks.IndexOf(value);
-            _ = SaveSelectedTrackAsync(value);
+            if (!_isApplyingPreferences)
+            {
+                _ = SaveSelectedTrackAsync(value);
+            }
         }
     }
 
@@ -241,11 +259,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     partial void OnNowPlayingTrackChanged(MusicTrack? value) =>
         OnPropertyChanged(nameof(CurrentTrackDisplayName));
-
-    partial void OnPlayButtonTextChanged(string value)
-    {
-        OnPropertyChanged(nameof(IsPlaying));
-    }
 
     [RelayCommand]
     private void ToggleMute()
@@ -258,7 +271,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     partial void OnIsMutedChanged(bool value)
     {
         ApplyAudioVolume();
-        _ = SaveMutedAsync(value);
+        if (!_isApplyingPreferences)
+        {
+            _ = SaveMutedAsync(value);
+        }
     }
 
     private void ApplyAudioVolume()

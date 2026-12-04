@@ -1,4 +1,5 @@
 #if ENABLE_PLAYBACK_API
+using System;
 using System.Threading.Tasks;
 
 namespace Tsuki.Features.Player;
@@ -40,9 +41,7 @@ internal sealed partial class MainWindowViewModel
 
             if (_musicPlayer.IsPaused)
             {
-                _musicPlayer.Resume();
-                PlayButtonText = "Pause";
-                PlaybackStatus = FormatPlaybackStatus("Playing", Tracks[_currentTrackIndex].Name);
+                ResumePlayback();
                 return true;
             }
         }
@@ -58,9 +57,7 @@ internal sealed partial class MainWindowViewModel
             return;
         }
 
-        _musicPlayer.Pause();
-        PlayButtonText = "Play";
-        PlaybackStatus = FormatPlaybackStatus("Paused", Tracks[_loadedTrackIndex].Name);
+        PausePlayback();
     }
 
     internal Task NextFromApiAsync()
@@ -75,7 +72,15 @@ internal sealed partial class MainWindowViewModel
 
     internal void SeekFromApi(double positionSeconds)
     {
-        PositionSeconds = positionSeconds;
+        CancelPendingSeek();
+        _isUpdatingPosition = true;
+        PositionSeconds = Math.Clamp(positionSeconds, 0, DurationSeconds);
+        PositionText = FormatTime(TimeSpan.FromSeconds(PositionSeconds));
+        _isUpdatingPosition = false;
+        if (DurationSeconds > 0)
+        {
+            _musicPlayer.Seek(TimeSpan.FromSeconds(PositionSeconds));
+        }
     }
 
     internal void SetVolumeFromApi(double volume)

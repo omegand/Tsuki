@@ -8,8 +8,11 @@ namespace Tsuki.Features.Player;
 
 internal sealed partial class MainWindowViewModel
 {
+    private MusicTrack? _playingTrack;
+
     private async Task StartTrackAsync(int index)
     {
+        CancelPendingSeek();
         var track = Tracks[index];
         var requestVersion = Interlocked.Increment(ref _playRequestVersion);
         NowPlayingTrack = track;
@@ -34,14 +37,14 @@ internal sealed partial class MainWindowViewModel
                 _loadedTrackIndex = -1;
                 ClearPlayingTrack();
                 NowPlayingTrack = null;
-                PlayButtonText = "Play";
+                IsPlaying = false;
                 PlaybackStatus = TruncateStatus($"Could not play {track.Name}");
                 return;
             }
 
             _loadedTrackIndex = index;
             SetPlayingTrack(track);
-            PlayButtonText = "Pause";
+            IsPlaying = true;
             PlaybackStatus = FormatPlaybackStatus("Playing", track.Name);
         }
         catch (Exception exception) when (exception is IOException
@@ -58,7 +61,7 @@ internal sealed partial class MainWindowViewModel
             _loadedTrackIndex = -1;
             ClearPlayingTrack();
             NowPlayingTrack = null;
-            PlayButtonText = "Play";
+            IsPlaying = false;
             PlaybackStatus = TruncateStatus($"Could not play {track.Name}: {exception.Message}");
         }
         finally
@@ -91,17 +94,33 @@ internal sealed partial class MainWindowViewModel
             : $"{status[..(maximumLength - 3)]}...";
     }
 
+    private void PausePlayback()
+    {
+        _musicPlayer.Pause();
+        IsPlaying = false;
+        PlaybackStatus = FormatPlaybackStatus("Paused", Tracks[_loadedTrackIndex].Name);
+    }
+
+    private void ResumePlayback()
+    {
+        _musicPlayer.Resume();
+        IsPlaying = true;
+        PlaybackStatus = FormatPlaybackStatus("Playing", Tracks[_loadedTrackIndex].Name);
+    }
+
     private void SetPlayingTrack(MusicTrack track)
     {
         ClearPlayingTrack();
+        _playingTrack = track;
         track.IsPlaying = true;
     }
 
     private void ClearPlayingTrack()
     {
-        foreach (var track in Tracks)
+        if (_playingTrack is { } track)
         {
             track.IsPlaying = false;
+            _playingTrack = null;
         }
     }
 

@@ -1,9 +1,14 @@
 using Avalonia.Input;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Tsuki.Core.Input;
 
+[SuppressMessage(
+    "Usage",
+    "CA2216:Disposable types should declare finalizer",
+    Justification = "The hook is owned by the application lifetime and Dispose always runs before process exit; MA0055 forbids finalizers.")]
 internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
 {
     private const int WhKeyboardLl = 13;
@@ -19,20 +24,6 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
     private const int VkRWin = 0x5C;
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct LowLevelKeyboardInput
-    {
-        public int VirtualKeyCode;
-
-        public int ScanCode;
-
-        public int Flags;
-
-        public int Time;
-
-        public UIntPtr ExtraInfo;
-    }
 
     private readonly LowLevelKeyboardProc _globalKeyboardProc;
     private IntPtr _globalKeyboardHook;
@@ -69,8 +60,12 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
     {
         if (nCode >= 0 && (wParam == WmKeyDown || wParam == WmSysKeyDown))
         {
-            var input = Marshal.PtrToStructure<LowLevelKeyboardInput>(lParam);
-            var key = WindowsVirtualKeyMapper.ToAvaloniaKey(input.VirtualKeyCode);
+            var key = WindowsVirtualKeyMapper.ToAvaloniaKey(Marshal.ReadInt32(lParam));
+            if (key == Key.None)
+            {
+                return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+            }
+
             var modifiers = GetCurrentKeyModifiers();
             var foregroundWindowHandle = GetForegroundWindow();
             KeyPressed?.Invoke(
@@ -111,29 +106,29 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
         return modifiers;
     }
 
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial IntPtr SetWindowsHookEx(
         int idHook,
         LowLevelKeyboardProc lpfn,
         IntPtr hMod,
         uint dwThreadId);
 
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("user32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool UnhookWindowsHookEx(IntPtr hhk);
 
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("user32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("user32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial short GetAsyncKeyState(int virtualKeyCode);
 
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("user32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial IntPtr GetForegroundWindow();
 
     public void Dispose()

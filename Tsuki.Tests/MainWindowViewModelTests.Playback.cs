@@ -47,7 +47,7 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
         Assert.IsFalse(tracks[0].IsPlaying);
-        Assert.AreEqual("Play", viewModel.PlayButtonText, StringComparer.Ordinal);
+        Assert.IsFalse(viewModel.IsPlaying);
         Assert.AreEqual("Could not play one.mp3", viewModel.PlaybackStatus, StringComparer.Ordinal);
     }
 
@@ -63,7 +63,7 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
         Assert.IsFalse(tracks[0].IsPlaying);
-        Assert.AreEqual("Play", viewModel.PlayButtonText, StringComparer.Ordinal);
+        Assert.IsFalse(viewModel.IsPlaying);
         Assert.AreEqual("Could not play one.mp3: decoder failed", viewModel.PlaybackStatus, StringComparer.Ordinal);
     }
 
@@ -113,7 +113,7 @@ public sealed partial class MainWindowViewModelTests
     }
 
     [TestMethod]
-    public Task PositionChanges_ClampSeekAndUpdateFormattedText()
+    public async Task PositionChanges_ClampAndDebounceSeekAndUpdateFormattedText()
     {
         using var viewModel = CreateViewModel(out var player, out var dispatcher);
         using var playerScope = player;
@@ -123,12 +123,56 @@ public sealed partial class MainWindowViewModelTests
         viewModel.PositionSeconds = 150;
         viewModel.PositionSeconds = -5;
 
-        CollectionAssert.AreEqual(
-            new[] { TimeSpan.FromMinutes(2), TimeSpan.Zero },
-            player.SoughtPositions.ToArray());
         Assert.AreEqual("0:00", viewModel.PositionText, StringComparer.Ordinal);
         Assert.IsTrue(viewModel.IsSeekEnabled);
+        Assert.AreEqual(0, player.SoughtPositions.Count);
+        await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
+        CollectionAssert.AreEqual(new[] { TimeSpan.Zero }, player.SoughtPositions.ToArray());
+    }
+
+    [TestMethod]
+    public Task BeginSeek_IgnoresPlayerUpdatesAndCommitsOnlyFinalPosition()
+    {
+        using var viewModel = CreateViewModel(out var player, out var dispatcher);
+        using var playerScope = player;
+        player.Duration = TimeSpan.FromMinutes(2);
+        player.RaisePositionChanged(TimeSpan.Zero);
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
+
+        viewModel.BeginSeek();
+        viewModel.PositionSeconds = 12;
+        viewModel.PositionSeconds = 35;
+        player.RaisePositionChanged(TimeSpan.FromSeconds(2));
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
+        Assert.AreEqual(35d, viewModel.PositionSeconds);
+        Assert.AreEqual(0, player.SoughtPositions.Count);
+
+        viewModel.CommitSeek();
+        CollectionAssert.AreEqual(new[] { TimeSpan.FromSeconds(35) }, player.SoughtPositions.ToArray());
         return Task.CompletedTask;
+    }
+
+    [TestMethod]
+    public async Task PendingSeek_IsCancelledWhenPlaybackChangesOrViewModelDisposes()
+    {
+        var tracks = CreateTracks("one.mp3", "two.mp3");
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        player.Duration = TimeSpan.FromMinutes(2);
+        viewModel.PositionSeconds = 10;
+        await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        await Task.Delay(TimeSpan.FromMilliseconds(200)).ConfigureAwait(false);
+        dispatcher.RunPending();
+        Assert.AreEqual(0, player.SoughtPositions.Count);
+
+        player.Duration = TimeSpan.FromMinutes(2);
+        viewModel.PositionSeconds = 20;
+        await viewModel.ShutdownAsync().ConfigureAwait(false);
+        await Task.Delay(TimeSpan.FromMilliseconds(200)).ConfigureAwait(false);
+        dispatcher.RunPending();
+        Assert.AreEqual(0, player.SoughtPositions.Count);
     }
 
     [TestMethod]
@@ -276,6 +320,66 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.AreSame(tracks[1], viewModel.SelectedTrack);
         Assert.AreEqual(tracks[1].FilePath, player.PlayedPaths[^1], StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task LoadFolderAsync_CancelsInFlightPlayAndSerializesStop()
+    {
+        var tracks = CreateTracks("one.mp3");
+        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        var playEntered = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        using var releasePlay = new ManualResetEventSlim();
+        player.PlayHandler = path =>
+        {
+            _ = playEntered.TrySetResult(true);
+            return releasePlay.Wait(TimeSpan.FromSeconds(5));
+        };
+
+        var playTask = viewModel.TogglePlayCommand.ExecuteAsync(parameter: null);
+        _ = await playEntered.Task.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+
+        var loadTask = viewModel.LoadFolderAsync("music");
+        Assert.IsFalse(loadTask.IsCompleted);
+        releasePlay.Set();
+        await Task.WhenAll(playTask, loadTask).ConfigureAwait(false);
+
+        Assert.IsFalse(tracks[0].IsPlaying);
+        Assert.IsNull(viewModel.SelectedTrack);
+        Assert.AreEqual("Select a track, then press Play", viewModel.PlaybackStatus, StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task ShutdownAsync_DoesNotStopPlayerOutsidePlaybackSemaphore()
+    {
+        var tracks = CreateTracks("one.mp3");
+        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        var playEntered = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        using var releasePlay = new ManualResetEventSlim();
+        player.PlayHandler = path =>
+        {
+            _ = playEntered.TrySetResult(true);
+            return releasePlay.Wait(TimeSpan.FromSeconds(5));
+        };
+
+        var playTask = viewModel.TogglePlayCommand.ExecuteAsync(parameter: null);
+        _ = await playEntered.Task.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+        var stopCountBeforeShutdown = player.StopCount;
+
+        var shutdownTask = viewModel.ShutdownAsync().AsTask();
+        Assert.AreEqual(stopCountBeforeShutdown, player.StopCount);
+
+        releasePlay.Set();
+        await Task.WhenAll(playTask, shutdownTask).ConfigureAwait(false);
+
+        Assert.AreEqual(stopCountBeforeShutdown + 1, player.StopCount);
+        Assert.IsTrue(player.IsDisposed);
+        Assert.AreEqual(0, player.PositionChangedSubscriberCount);
     }
 
     [TestMethod]

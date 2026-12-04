@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\icon.png" />
     <Compile Remove="Tsuki.Tests/**/*.cs" />
     <InternalsVisibleTo Include="Tsuki.Tests" />
   </ItemGroup>

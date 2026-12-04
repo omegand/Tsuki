@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
@@ -192,6 +193,50 @@ public sealed class MusicPlayerTests
                 File.Delete(tempFile);
             }
         }
+    }
+
+    [TestMethod]
+    public void TimerMutations_DoNotThrowWhenRacingWithDispose()
+    {
+        var player = CreateMusicPlayerOrInconclusive();
+        var errors = new ConcurrentBag<Exception>();
+        using var stopWorkers = new ManualResetEventSlim();
+        var workers = Enumerable.Range(0, 4)
+            .Select(_ => new Thread(() =>
+            {
+                while (!stopWorkers.IsSet)
+                {
+                    try
+                    {
+                        player.Pause();
+                        player.Resume();
+                        player.Stop();
+                    }
+                    catch (ObjectDisposedException exception)
+                    {
+                        errors.Add(exception);
+                    }
+                }
+            })
+            {
+                IsBackground = true,
+            })
+            .ToArray();
+
+        foreach (var worker in workers)
+        {
+            worker.Start();
+        }
+
+        player.Dispose();
+        stopWorkers.Set();
+
+        foreach (var worker in workers)
+        {
+            worker.Join();
+        }
+
+        Assert.AreEqual(0, errors.Count);
     }
 
     private static void WriteSilentWav(string filePath, int sampleRate, int channels, int seconds)
