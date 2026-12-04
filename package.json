@@ -10,6 +10,13 @@
     "test": "dotnet test Tsuki.slnx",
     "test:withapi": "dotnet test Tsuki.slnx -p:EnablePlaybackApi=true",
     "publish": "node scripts/publish.mjs",
+    "pack": "repomix --ignore \"Tsuki.Tests/**\" --output-show-line-numbers --output Sandbox/repomix-output.xml",
     "upgrade": "dotnet package update --project Tsuki.slnx"
+  },
+  "devDependencies": {
+    "repomix": "1.19.0"
+  },
+  "overrides": {
+    "tar": "8.1.2"
   }
 }
