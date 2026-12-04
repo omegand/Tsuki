@@ -44,3 +44,11 @@ Sandbox/          # [TBD] Test files, experimental prototypes, and scratchpads
 - API-enabled builds listen on `http://127.0.0.1:37831` only. OpenAPI is available at `/openapi/v1.json`.
 - Routes: `GET /api/player/`, `GET /api/tracks`, `POST /api/player/play`, `POST /api/player/pause`, `POST /api/player/next`, `POST /api/player/previous`, `POST /api/player/seek`, `PUT /api/player/volume`, and `POST /api/tracks/{index}/play`.
 - Run API-enabled tests with `dotnet test Tsuki.Tests\Tsuki.Tests.csproj -p:EnablePlaybackApi=true`. Default tests omit API-specific test files.
+
+## 5. Themes and Custom Styles
+
+- `App/App.axaml` loads `Fluent2Theme`, theme resource dictionaries, and global styles in that order.
+- Theme colors, metrics, and icons live in `Common/Theme/`. Reusable utilities and components live in `Common/Styles/Utilities/` and `Common/Styles/Components/`.
+- Prefer existing resource keys and utility classes such as `surface-*`, `rounded-*`, `text-*`, `btn-*`, `track-row`, and `p-*`, `px-*`, `py-*`, `m-*`.
+- Use `DynamicResource` for theme values and `Classes` for reusable visual variants. Define states with Avalonia pseudo-classes such as `:pointerover`, `:focus`, `:pressed`, `:selected`, and dynamic `Classes.foo` bindings.
+- Add new global dictionaries or style includes to `App/App.axaml`. Keep colors, brushes, spacing, radius, icons, and window chrome out of feature code and code-behind.

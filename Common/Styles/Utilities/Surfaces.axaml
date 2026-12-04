@@ -23,6 +23,17 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <Style Selector="Border.player-dock">
+        <Setter Property="Background" Value="{DynamicResource PlayerDockSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PlayerDockHighlight}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Border.playing-badge">
+        <Setter Property="Background" Value="{DynamicResource PlayingBadgeSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+    </Style>
     <Style Selector="TextBox.surface-0">
         <Setter Property="Background" Value="{DynamicResource Surface0}" />
     </Style>
@@ -37,29 +48,29 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Periwinkle}" />
     </Style>
     <Style Selector="TextBox.search-input:focus">
-        <Setter Property="Background" Value="#18243A" />
-        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="Background" Value="{DynamicResource SearchFocusSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style Selector="TextBox.shortcut-keycap">
-        <Setter Property="Background" Value="#6A19263B" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        <Setter Property="BorderBrush" Value="#266C82A8" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBox.shortcut-keycap:pointerover">
-        <Setter Property="Background" Value="#8A26364A" />
-        <Setter Property="BorderBrush" Value="#407C91AC" />
+        <Setter Property="Background" Value="{DynamicResource ShortcutHoverSurface}" />
     </Style>
     <Style Selector="TextBox.shortcut-keycap:focus">
-        <Setter Property="Foreground" Value="{DynamicResource IceCyan}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="Foreground" Value="{DynamicResource Periwinkle}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style Selector="Border.border-ice">
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />

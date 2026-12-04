@@ -2,7 +2,7 @@
     <Style Selector="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="8,1" />
+        <Setter Property="Margin" Value="8,2" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -18,9 +18,10 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Border.track-row">
-        <Setter Property="Background" Value="#0024364B" />
-        <Setter Property="BorderBrush" Value="#00689CC0" />
+        <Setter Property="Background" Value="{DynamicResource TrackRowBase}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
         <Setter Property="Transitions">
             <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.15" />
@@ -29,17 +30,19 @@
         </Setter>
     </Style>
     <Style Selector="Border.track-row:pointerover">
-        <Setter Property="Background" Value="#24364B" />
-        <Setter Property="BorderBrush" Value="#689CC0" />
+        <Setter Property="Background" Value="{DynamicResource TrackRowHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TrackRowHoverBorder}" />
     </Style>
     <Style Selector="ListBoxItem:selected Border.track-row">
         <Setter Property="Background" Value="{DynamicResource SelectedTrackWash}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
     </Style>
     <Style Selector="Border.track-row.active">
         <Setter Property="Background" Value="{DynamicResource PlayingTrackWash}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MoonGold}" />
+    </Style>
+    <Style Selector="TextBlock.track-title.active">
+        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
     </Style>
     <Style Selector="ListBoxItem:selected Border.track-row.active">
         <Setter Property="Background" Value="{DynamicResource PlayingTrackWash}" />
@@ -50,5 +53,25 @@
     </Style>
     <Style Selector="ScrollBar:horizontal">
         <Setter Property="Height" Value="8" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Track#PART_Track > RepeatButton#PART_DecreaseButton">
+        <Setter Property="Background" Value="{DynamicResource ScrollBarTrack}" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Track#PART_Track > RepeatButton#PART_IncreaseButton">
+        <Setter Property="Background" Value="{DynamicResource ScrollBarTrack}" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Track#PART_Track > Thumb">
+        <Setter Property="Background" Value="{DynamicResource ScrollBarThumb}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ScrollBar /template/ Track#PART_Track > Thumb:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ScrollBarThumbHover}" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Track#PART_Track > Thumb:pressed">
+        <Setter Property="Background" Value="{DynamicResource ScrollBarThumbPressed}" />
     </Style>
 </Styles>

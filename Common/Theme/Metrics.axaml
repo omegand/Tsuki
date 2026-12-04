@@ -6,8 +6,8 @@
     <Thickness x:Key="SpaceLg">16</Thickness>
     <Thickness x:Key="SpaceXl">24</Thickness>
 
-    <CornerRadius x:Key="RadiusSm">6</CornerRadius>
-    <CornerRadius x:Key="RadiusMd">10</CornerRadius>
-    <CornerRadius x:Key="RadiusLg">14</CornerRadius>
+    <CornerRadius x:Key="RadiusSm">10</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">14</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">20</CornerRadius>
     <CornerRadius x:Key="RadiusFull">999</CornerRadius>
 </ResourceDictionary>

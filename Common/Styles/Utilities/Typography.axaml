@@ -24,6 +24,11 @@
     <Style Selector="TextBlock.font-bold">
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
+    <Style Selector="TextBlock.wordmark">
+        <Setter Property="FontFamily" Value="Georgia" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <Style Selector="TextBlock.text-primary">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>

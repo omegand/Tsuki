@@ -9,11 +9,11 @@
         </Setter>
     </Style>
     <Style Selector="Border.hover-ice:pointerover">
-        <Setter Property="Background" Value="#18212F" />
+        <Setter Property="Background" Value="{DynamicResource SearchFocusSurface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
     </Style>
     <Style Selector="Button.hover-ice:pointerover">
-        <Setter Property="Background" Value="#26364A" />
+        <Setter Property="Background" Value="{DynamicResource ButtonGhostHover}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
     </Style>
     <Style Selector=":is(Control).cursor-hand">

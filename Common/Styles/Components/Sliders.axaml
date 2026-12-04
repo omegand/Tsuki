@@ -1,7 +1,13 @@
-<Styles xmlns="https://github.com/avaloniaui">
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style Selector="Slider.seek-slider">
+        <Style.Resources>
+            <GridLength x:Key="SliderPreContentMargin">0</GridLength>
+            <GridLength x:Key="SliderPostContentMargin">0</GridLength>
+            <x:Double x:Key="SliderHorizontalHeight">30</x:Double>
+        </Style.Resources>
         <Setter Property="MinHeight" Value="30" />
-        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProgressIce}" />
     </Style>
     <Style Selector="Slider.seek-slider /template/ Track#PART_Track">
         <Setter Property="Height" Value="30" />
@@ -19,12 +25,32 @@
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />
         <Setter Property="Background" Value="{DynamicResource MoonGold}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Slider.seek-slider /template/ Track#PART_Track > Thumb:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Periwinkle}" />
+    </Style>
+    <Style Selector="Slider.seek-slider:pointerover /template/ Track#PART_Track">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Slider.seek-slider:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
     </Style>
     <Style Selector="Slider.volume-slider">
+        <Style.Resources>
+            <GridLength x:Key="SliderPreContentMargin">0</GridLength>
+            <GridLength x:Key="SliderPostContentMargin">0</GridLength>
+            <x:Double x:Key="SliderHorizontalHeight">38</x:Double>
+        </Style.Resources>
         <Setter Property="MinHeight" Value="38" />
-        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProgressIce}" />
     </Style>
     <Style Selector="Slider.volume-slider /template/ Track#PART_Track">
         <Setter Property="Height" Value="38" />
@@ -42,7 +68,15 @@
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
         <Setter Property="Background" Value="{DynamicResource MoonGold}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Slider.volume-slider /template/ Track#PART_Track > Thumb:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Periwinkle}" />
     </Style>
 </Styles>
