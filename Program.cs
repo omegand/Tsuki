@@ -1,5 +1,7 @@
 ﻿using Avalonia;
 using System;
+using System.Diagnostics;
+using System.IO;
 using Tsuki.App;
 
 namespace Tsuki;
@@ -12,8 +14,33 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        ConfigureCrashLogging();
         _ = BuildAvaloniaApp()
         .StartWithClassicDesktopLifetime(args);
+    }
+
+    private static void ConfigureCrashLogging()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
+        {
+            var logDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Tsuki",
+                "logs");
+            var logPath = Path.Combine(logDirectory, "crash.log");
+            var exceptionText = eventArgs.ExceptionObject?.ToString() ?? "Unknown unhandled exception";
+            var entry = $"[{DateTimeOffset.UtcNow:O}] IsTerminating: {eventArgs.IsTerminating}{Environment.NewLine}{exceptionText}{Environment.NewLine}{Environment.NewLine}";
+
+            try
+            {
+                Directory.CreateDirectory(logDirectory);
+                File.AppendAllText(logPath, entry);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Trace.TraceError("Could not write Tsuki crash log: {0}", exception);
+            }
+        };
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
