@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
@@ -34,16 +36,26 @@ internal sealed class SqliteSettingsStore : ISettingsStore
         _databasePath = databasePath;
     }
 
+    public async Task<SettingsSnapshot> GetSettingsSnapshotAsync()
+    {
+        var values = await ReadAllValuesAsync().ConfigureAwait(false);
+        return new SettingsSnapshot(
+            values.GetValueOrDefault(LastMusicFolderKey),
+            values.GetValueOrDefault(LastMusicTrackKey),
+            ParseDouble(values.GetValueOrDefault(WindowWidthKey)),
+            ParseDouble(values.GetValueOrDefault(WindowHeightKey)),
+            ParseDouble(values.GetValueOrDefault(WindowXKey)),
+            ParseDouble(values.GetValueOrDefault(WindowYKey)),
+            ParseDouble(values.GetValueOrDefault(VolumeKey)),
+            ParseBool(values.GetValueOrDefault(IsMutedKey)),
+            values.GetValueOrDefault(PreviousShortcutKey),
+            values.GetValueOrDefault(PlayPauseShortcutKey),
+            values.GetValueOrDefault(NextShortcutKey));
+    }
+
     public async Task<string?> GetLastMusicFolderAsync()
     {
-        var connection = await OpenConnectionAsync().ConfigureAwait(false);
-        await using var connectionLifetime = connection.ConfigureAwait(false);
-        var command = connection.CreateCommand();
-        await using var commandLifetime = command.ConfigureAwait(false);
-        command.CommandText = "SELECT value FROM settings WHERE key = $key;";
-        _ = command.Parameters.AddWithValue("$key", LastMusicFolderKey);
-
-        return await command.ExecuteScalarAsync().ConfigureAwait(false) as string;
+        return await GetStringAsync(LastMusicFolderKey).ConfigureAwait(false);
     }
 
     public async Task SetLastMusicFolderAsync(string folderPath)
@@ -68,7 +80,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task SetWindowWidthAsync(double width)
     {
-        await SetStringAsync(WindowWidthKey, width.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        await SetStringAsync(WindowWidthKey, FormatDouble(width)).ConfigureAwait(false);
     }
 
     public async Task<double?> GetWindowHeightAsync()
@@ -78,7 +90,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task SetWindowHeightAsync(double height)
     {
-        await SetStringAsync(WindowHeightKey, height.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        await SetStringAsync(WindowHeightKey, FormatDouble(height)).ConfigureAwait(false);
     }
 
     public async Task<double?> GetWindowXAsync()
@@ -88,7 +100,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task SetWindowXAsync(double x)
     {
-        await SetStringAsync(WindowXKey, x.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        await SetStringAsync(WindowXKey, FormatDouble(x)).ConfigureAwait(false);
     }
 
     public async Task<double?> GetWindowYAsync()
@@ -98,7 +110,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task SetWindowYAsync(double y)
     {
-        await SetStringAsync(WindowYKey, y.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        await SetStringAsync(WindowYKey, FormatDouble(y)).ConfigureAwait(false);
     }
 
     public async Task<double?> GetVolumeAsync()
@@ -108,18 +120,18 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task SetVolumeAsync(double volume)
     {
-        await SetStringAsync(VolumeKey, volume.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
+        await SetStringAsync(VolumeKey, FormatDouble(volume)).ConfigureAwait(false);
     }
 
     public async Task<bool?> GetIsMutedAsync()
     {
         var value = await GetStringAsync(IsMutedKey).ConfigureAwait(false);
-        return bool.TryParse(value, out var result) ? result : null;
+        return ParseBool(value);
     }
 
     public async Task SetIsMutedAsync(bool isMuted)
     {
-        await SetStringAsync(IsMutedKey, isMuted ? "true" : "false").ConfigureAwait(false);
+        await SetStringAsync(IsMutedKey, FormatBool(isMuted)).ConfigureAwait(false);
     }
 
     public async Task<string?> GetPreviousShortcutAsync()
@@ -154,43 +166,64 @@ internal sealed class SqliteSettingsStore : ISettingsStore
 
     public async Task<WindowSettings?> GetWindowSettingsAsync()
     {
-        var width = await GetWindowWidthAsync().ConfigureAwait(false);
-        var height = await GetWindowHeightAsync().ConfigureAwait(false);
-        var x = await GetWindowXAsync().ConfigureAwait(false);
-        var y = await GetWindowYAsync().ConfigureAwait(false);
-        return width.HasValue && height.HasValue && x.HasValue && y.HasValue
-            ? new WindowSettings(width.Value, height.Value, x.Value, y.Value)
-            : null;
+        var snapshot = await GetSettingsSnapshotAsync().ConfigureAwait(false);
+        return snapshot.ToWindowSettings();
     }
 
-    public async Task SetWindowSettingsAsync(WindowSettings settings)
+    public Task SetWindowSettingsAsync(WindowSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        var connection = await OpenConnectionAsync().ConfigureAwait(false);
-        await using var connectionLifetime = connection.ConfigureAwait(false);
-        var transaction = (SqliteTransaction)await connection.BeginTransactionAsync().ConfigureAwait(false);
-        await using var transactionLifetime = transaction.ConfigureAwait(false);
-        await SetStringAsync(connection, transaction, WindowWidthKey, settings.Width.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
-        await SetStringAsync(connection, transaction, WindowHeightKey, settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
-        await SetStringAsync(connection, transaction, WindowXKey, settings.X.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
-        await SetStringAsync(connection, transaction, WindowYKey, settings.Y.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
-        await transaction.CommitAsync().ConfigureAwait(false);
+        return WriteBatchAsync(
+            (WindowWidthKey, FormatDouble(settings.Width)),
+            (WindowHeightKey, FormatDouble(settings.Height)),
+            (WindowXKey, FormatDouble(settings.X)),
+            (WindowYKey, FormatDouble(settings.Y)));
+    }
+
+    public Task SetWindowAndVolumeAsync(WindowSettings settings, double volume, bool isMuted)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return WriteBatchAsync(
+            (WindowWidthKey, FormatDouble(settings.Width)),
+            (WindowHeightKey, FormatDouble(settings.Height)),
+            (WindowXKey, FormatDouble(settings.X)),
+            (WindowYKey, FormatDouble(settings.Y)),
+            (VolumeKey, FormatDouble(volume)),
+            (IsMutedKey, FormatBool(isMuted)));
     }
 
     public async Task<ShortcutSettings> GetShortcutSettingsAsync()
     {
-        return new ShortcutSettings(
-            await GetPreviousShortcutAsync().ConfigureAwait(false) ?? "Ctrl+Left",
-            await GetPlayPauseShortcutAsync().ConfigureAwait(false) ?? "Ctrl+P",
-            await GetNextShortcutAsync().ConfigureAwait(false) ?? "Ctrl+Right");
+        var snapshot = await GetSettingsSnapshotAsync().ConfigureAwait(false);
+        return snapshot.ToShortcutSettings();
     }
 
-    public async Task SetShortcutSettingsAsync(ShortcutSettings settings)
+    public Task SetShortcutSettingsAsync(ShortcutSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        await SetPreviousShortcutAsync(settings.Previous).ConfigureAwait(false);
-        await SetPlayPauseShortcutAsync(settings.PlayPause).ConfigureAwait(false);
-        await SetNextShortcutAsync(settings.Next).ConfigureAwait(false);
+        return WriteBatchAsync(
+            (PreviousShortcutKey, settings.Previous),
+            (PlayPauseShortcutKey, settings.PlayPause),
+            (NextShortcutKey, settings.Next));
+    }
+
+    private async Task<Dictionary<string, string>> ReadAllValuesAsync()
+    {
+        var connection = await OpenConnectionAsync().ConfigureAwait(false);
+        await using var connectionLifetime = connection.ConfigureAwait(false);
+        var command = connection.CreateCommand();
+        await using var commandLifetime = command.ConfigureAwait(false);
+        command.CommandText = "SELECT key, value FROM settings;";
+
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
+        await using var readerLifetime = reader.ConfigureAwait(false);
+        while (await reader.ReadAsync().ConfigureAwait(false))
+        {
+            values[reader.GetString(0)] = reader.GetString(1);
+        }
+
+        return values;
     }
 
     private async Task<string?> GetStringAsync(string key)
@@ -207,10 +240,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     private async Task<double?> GetDoubleAsync(string key)
     {
         var value = await GetStringAsync(key).ConfigureAwait(false);
-        return double.TryParse(value, System.Globalization.NumberStyles.Float,
-            System.Globalization.CultureInfo.InvariantCulture, out var result)
-            ? result
-            : null;
+        return ParseDouble(value);
     }
 
     private async Task SetStringAsync(string key, string value)
@@ -222,6 +252,24 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             transaction: null,
             key: key,
             value: value).ConfigureAwait(false);
+    }
+
+    private async Task WriteBatchAsync(params (string Key, string Value)[] values)
+    {
+        var connection = await OpenConnectionAsync().ConfigureAwait(false);
+        await using var connectionLifetime = connection.ConfigureAwait(false);
+        var transaction = (SqliteTransaction)await connection.BeginTransactionAsync().ConfigureAwait(false);
+        await using var transactionLifetime = transaction.ConfigureAwait(false);
+        foreach (var (key, value) in values)
+        {
+            await SetStringAsync(
+                connection: connection,
+                transaction: transaction,
+                key: key,
+                value: value).ConfigureAwait(false);
+        }
+
+        await transaction.CommitAsync().ConfigureAwait(false);
     }
 
     private static async Task SetStringAsync(
@@ -267,5 +315,31 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             await connection.DisposeAsync().ConfigureAwait(false);
             throw;
         }
+    }
+
+    private static double? ParseDouble(string? value)
+    {
+        return double.TryParse(
+            value,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var result)
+            ? result
+            : null;
+    }
+
+    private static bool? ParseBool(string? value)
+    {
+        return bool.TryParse(value, out var result) ? result : null;
+    }
+
+    private static string FormatDouble(double value)
+    {
+        return value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatBool(bool value)
+    {
+        return value ? "true" : "false";
     }
 }

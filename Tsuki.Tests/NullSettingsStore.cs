@@ -1,0 +1,146 @@
+using Tsuki.Core.Settings;
+
+namespace Tsuki.Tests;
+
+internal sealed class NullSettingsStore : ISettingsStore
+{
+    public Task<SettingsSnapshot> GetSettingsSnapshotAsync()
+    {
+        return Task.FromResult(SettingsSnapshot.Empty);
+    }
+
+    public Task<string?> GetLastMusicFolderAsync()
+    {
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task SetLastMusicFolderAsync(string folderPath)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetLastMusicTrackAsync()
+    {
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task SetLastMusicTrackAsync(string trackPath)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<double?> GetWindowWidthAsync()
+    {
+        return Task.FromResult<double?>(null);
+    }
+
+    public Task SetWindowWidthAsync(double width)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<double?> GetWindowHeightAsync()
+    {
+        return Task.FromResult<double?>(null);
+    }
+
+    public Task SetWindowHeightAsync(double height)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<double?> GetWindowXAsync()
+    {
+        return Task.FromResult<double?>(null);
+    }
+
+    public Task SetWindowXAsync(double x)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<double?> GetWindowYAsync()
+    {
+        return Task.FromResult<double?>(null);
+    }
+
+    public Task SetWindowYAsync(double y)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<double?> GetVolumeAsync()
+    {
+        return Task.FromResult<double?>(null);
+    }
+
+    public Task SetVolumeAsync(double volume)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<bool?> GetIsMutedAsync()
+    {
+        return Task.FromResult<bool?>(null);
+    }
+
+    public Task SetIsMutedAsync(bool isMuted)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetPreviousShortcutAsync()
+    {
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task SetPreviousShortcutAsync(string shortcut)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetPlayPauseShortcutAsync()
+    {
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task SetPlayPauseShortcutAsync(string shortcut)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetNextShortcutAsync()
+    {
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task SetNextShortcutAsync(string shortcut)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<WindowSettings?> GetWindowSettingsAsync()
+    {
+        return Task.FromResult<WindowSettings?>(null);
+    }
+
+    public Task SetWindowSettingsAsync(WindowSettings settings)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task SetWindowAndVolumeAsync(WindowSettings settings, double volume, bool isMuted)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task<ShortcutSettings> GetShortcutSettingsAsync()
+    {
+        return Task.FromResult(ShortcutSettings.Default);
+    }
+
+    public Task SetShortcutSettingsAsync(ShortcutSettings settings)
+    {
+        return Task.CompletedTask;
+    }
+}

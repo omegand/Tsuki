@@ -4,6 +4,7 @@ namespace Tsuki.Core.Settings;
 
 internal interface ISettingsStore
 {
+    Task<SettingsSnapshot> GetSettingsSnapshotAsync();
     Task<string?> GetLastMusicFolderAsync();
     Task SetLastMusicFolderAsync(string folderPath);
     Task<string?> GetLastMusicTrackAsync();
@@ -28,6 +29,7 @@ internal interface ISettingsStore
     Task SetNextShortcutAsync(string shortcut);
     Task<WindowSettings?> GetWindowSettingsAsync();
     Task SetWindowSettingsAsync(WindowSettings settings);
+    Task SetWindowAndVolumeAsync(WindowSettings settings, double volume, bool isMuted);
     Task<ShortcutSettings> GetShortcutSettingsAsync();
     Task SetShortcutSettingsAsync(ShortcutSettings settings);
 }

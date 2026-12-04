@@ -135,6 +135,68 @@ public sealed class SqliteSettingsStoreTests
     }
 
     [TestMethod]
+    public async Task SettingsSnapshot_ReadsEveryPersistedKeyTogether()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+
+        await store.SetWindowSettingsAsync(new WindowSettings(800, 600, 10, 20)).ConfigureAwait(false);
+        await store.SetShortcutSettingsAsync(
+            new ShortcutSettings("Alt+Left", "Alt+P", "Alt+Right")).ConfigureAwait(false);
+        await store.SetVolumeAsync(42.5).ConfigureAwait(false);
+        await store.SetIsMutedAsync(isMuted: true).ConfigureAwait(false);
+        await store.SetLastMusicFolderAsync("C:\\Music").ConfigureAwait(false);
+        await store.SetLastMusicTrackAsync("C:\\Music\\song.mp3").ConfigureAwait(false);
+
+        var snapshot = await store.GetSettingsSnapshotAsync().ConfigureAwait(false);
+        var window = snapshot.ToWindowSettings();
+        var shortcuts = snapshot.ToShortcutSettings();
+
+        Assert.AreEqual("C:\\Music", snapshot.LastMusicFolder, StringComparer.Ordinal);
+        Assert.AreEqual("C:\\Music\\song.mp3", snapshot.LastMusicTrack, StringComparer.Ordinal);
+        Assert.IsNotNull(window);
+        Assert.AreEqual(800, window.Width);
+        Assert.AreEqual(600, window.Height);
+        Assert.AreEqual(10, window.X);
+        Assert.AreEqual(20, window.Y);
+        Assert.AreEqual(42.5, snapshot.Volume);
+        Assert.AreEqual(true, snapshot.IsMuted);
+        Assert.AreEqual("Alt+Left", shortcuts.Previous, StringComparer.Ordinal);
+        Assert.AreEqual("Alt+P", shortcuts.PlayPause, StringComparer.Ordinal);
+        Assert.AreEqual("Alt+Right", shortcuts.Next, StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task SetWindowAndVolumeAsync_RollsBackAllKeysWhenAWriteFails()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+        await store.SetWindowWidthAsync(100).ConfigureAwait(false);
+
+        using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
+        await connection.OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "CREATE TRIGGER fail_window_height_insert BEFORE INSERT ON settings\n" +
+            "WHEN NEW.key = 'window_height'\n" +
+            "BEGIN SELECT RAISE(ABORT, 'blocked'); END;\n" +
+            "CREATE TRIGGER fail_window_height_update BEFORE UPDATE ON settings\n" +
+            "WHEN NEW.key = 'window_height'\n" +
+            "BEGIN SELECT RAISE(ABORT, 'blocked'); END;";
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+
+        _ = await Assert.ThrowsExactlyAsync<SqliteException>(
+            () => store.SetWindowAndVolumeAsync(
+                new WindowSettings(800, 600, 10, 20),
+                volume: 42.5,
+                isMuted: true)).ConfigureAwait(false);
+
+        Assert.AreEqual(100, await store.GetWindowWidthAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetVolumeAsync().ConfigureAwait(false));
+        Assert.IsNull(await store.GetIsMutedAsync().ConfigureAwait(false));
+    }
+
+    [TestMethod]
     public void Constructor_RejectsBlankDatabasePath()
     {
         _ = Assert.ThrowsExactly<ArgumentException>(() => new SqliteSettingsStore(" "));
