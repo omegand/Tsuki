@@ -14,6 +14,16 @@ public sealed class MusicTrackTests
     }
 
     [TestMethod]
+    public void Name_IsCachedForRepeatedReads()
+    {
+        var track = new MusicTrack(Path.Combine("library", "song.mp3"));
+
+        var firstRead = track.Name;
+        var secondRead = track.Name;
+        Assert.AreSame(firstRead, secondRead);
+    }
+
+    [TestMethod]
     public void DisplayName_RemovesExtensionAndDownloadId()
     {
         var track = new MusicTrack(Path.Combine("library", "Song title [Xly3095mial].opus"));

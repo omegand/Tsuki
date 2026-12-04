@@ -8,7 +8,7 @@ internal sealed partial class MusicTrack : ObservableObject
 {
     public string FilePath { get; }
 
-    public string Name => Path.GetFileName(FilePath);
+    public string Name { get; }
 
     public string DisplayName { get; }
 
@@ -22,6 +22,7 @@ internal sealed partial class MusicTrack : ObservableObject
         string? artist = null)
     {
         FilePath = filePath;
+        Name = Path.GetFileName(filePath);
 
         var (filenameArtist, filenameTitle) = ParseFilename(filePath);
         DisplayName = FirstNonEmpty(title, filenameTitle);
