@@ -23,6 +23,16 @@ public sealed class MusicTrackTests
     }
 
     [TestMethod]
+    public void Metadata_ParsesArtistAndTitleFromFilename()
+    {
+        var track = new MusicTrack(
+            Path.Combine("library", "@Cynthoni - Fallen Angel [Xly3095mial].opus"));
+
+        Assert.AreEqual("@Cynthoni", track.Artist, StringComparer.Ordinal);
+        Assert.AreEqual("Fallen Angel", track.DisplayName, StringComparer.Ordinal);
+    }
+
+    [TestMethod]
     public void IsPlaying_RaisesPropertyChangedWhenValueChanges()
     {
         var track = new MusicTrack("song.mp3");

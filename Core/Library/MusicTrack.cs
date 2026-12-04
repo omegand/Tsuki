@@ -4,29 +4,52 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Tsuki.Core.Library;
 
-internal sealed partial class MusicTrack(string filePath) : ObservableObject
+internal sealed partial class MusicTrack : ObservableObject
 {
-    public string FilePath { get; } = filePath;
+    public string FilePath { get; }
 
     public string Name => Path.GetFileName(FilePath);
 
-    public string DisplayName
-    {
-        get
-        {
-            var displayName = Path.GetFileNameWithoutExtension(FilePath);
-            var bracketStart = displayName.LastIndexOf(" [", StringComparison.Ordinal);
-            if (bracketStart >= 0 && displayName[^1] == ']')
-            {
-                var downloadId = displayName[(bracketStart + 2)..^1];
-                if (IsDownloadId(downloadId))
-                {
-                    displayName = displayName[..bracketStart];
-                }
-            }
+    public string DisplayName { get; }
 
-            return displayName;
+    public string Artist { get; }
+
+    public bool HasArtist => Artist.Length > 0;
+
+    public MusicTrack(
+        string filePath,
+        string? title = null,
+        string? artist = null)
+    {
+        FilePath = filePath;
+
+        var (filenameArtist, filenameTitle) = ParseFilename(filePath);
+        DisplayName = FirstNonEmpty(title, filenameTitle);
+        Artist = FirstNonEmpty(artist, filenameArtist);
+    }
+
+    private static (string Artist, string Title) ParseFilename(string filePath)
+    {
+        var displayName = Path.GetFileNameWithoutExtension(filePath);
+        var bracketStart = displayName.LastIndexOf(" [", StringComparison.Ordinal);
+        if (bracketStart >= 0 && displayName[^1] == ']')
+        {
+            var downloadId = displayName[(bracketStart + 2)..^1];
+            if (IsDownloadId(downloadId))
+            {
+                displayName = displayName[..bracketStart];
+            }
         }
+
+        var separatorIndex = displayName.IndexOf(" - ", StringComparison.Ordinal);
+        if (separatorIndex < 0)
+        {
+            return (string.Empty, displayName);
+        }
+
+        return (
+            displayName[..separatorIndex].Trim(),
+            displayName[(separatorIndex + 3)..].Trim());
     }
 
     [ObservableProperty]
@@ -49,4 +72,10 @@ internal sealed partial class MusicTrack(string filePath) : ObservableObject
 
         return true;
     }
+
+    private static string FirstNonEmpty(string? preferred, string fallback)
+    {
+        return string.IsNullOrWhiteSpace(preferred) ? fallback : preferred.Trim();
+    }
+
 }

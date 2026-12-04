@@ -70,4 +70,5 @@ public sealed class MusicLibraryTests
 
         Assert.AreEqual(path, tracks.Single().FilePath, StringComparer.Ordinal);
     }
+
 }
