@@ -9,6 +9,7 @@
     "rebuild": "dotnet build Tsuki.slnx -c Release --no-incremental",
     "test": "dotnet test Tsuki.slnx",
     "test:withapi": "dotnet test Tsuki.slnx -p:EnablePlaybackApi=true",
+    "format": "dotnet format Tsuki.slnx",
     "publish": "node scripts/publish.mjs",
     "pack": "repomix --ignore \"Tsuki.Tests/**,.gitignore,Sandbox/**\" --output-show-line-numbers --output Sandbox/repomix-output.xml",
     "upgrade": "dotnet package update --project Tsuki.slnx"
