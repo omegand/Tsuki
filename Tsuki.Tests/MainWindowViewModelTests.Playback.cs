@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Tsuki.Core.Library;
 using Tsuki.Features.Player;
 
@@ -117,6 +118,7 @@ public sealed partial class MainWindowViewModelTests
         using var viewModel = CreateViewModel(out var player, out var dispatcher);
         using var playerScope = player;
         player.Duration = TimeSpan.FromMinutes(2);
+        player.RaisePositionChanged(TimeSpan.Zero);
         Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
         viewModel.PositionSeconds = 150;
         viewModel.PositionSeconds = -5;
@@ -164,29 +166,27 @@ public sealed partial class MainWindowViewModelTests
         viewModel.ToggleMuteCommand.Execute(parameter: null);
 
         Assert.IsTrue(viewModel.IsMuted);
+        Assert.IsFalse(viewModel.IsPlaying);
         Assert.AreEqual(42, viewModel.Volume);
         Assert.AreEqual(0f, player.Volume);
-        Assert.IsFalse(viewModel.ShowVolumeIcon);
-        Assert.IsTrue(viewModel.ShowMuteIcon);
 
         viewModel.ToggleMuteCommand.Execute(parameter: null);
 
         Assert.IsFalse(viewModel.IsMuted);
         Assert.AreEqual(42, viewModel.Volume);
         Assert.AreEqual(0.42f, player.Volume, 0.0001f);
-        Assert.IsTrue(viewModel.ShowVolumeIcon);
-        Assert.IsFalse(viewModel.ShowMuteIcon);
     }
 
     [TestMethod]
     public async Task NextAndPrevious_NavigateFilteredVisibleTracksWhenSearching()
     {
         var tracks = CreateTracks("alpha.mp3", "rock one.mp3", "beta.mp3", "rock two.mp3");
-        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
         using var playerScope = player;
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         viewModel.SelectedTrack = tracks[1];
         viewModel.SearchText = "rock";
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
 
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         Assert.AreSame(tracks[3], viewModel.SelectedTrack);
@@ -203,11 +203,12 @@ public sealed partial class MainWindowViewModelTests
     public async Task Next_StartsFirstFilteredTrackWhenCurrentTrackIsFilteredOut()
     {
         var tracks = CreateTracks("alpha.mp3", "rock one.mp3", "rock two.mp3");
-        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
         using var playerScope = player;
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         viewModel.SelectedTrack = tracks[0];
         viewModel.SearchText = "rock";
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
 
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
@@ -219,10 +220,11 @@ public sealed partial class MainWindowViewModelTests
     public async Task NextAndPrevious_DoNothingWhenSearchMatchesNoTracks()
     {
         var tracks = CreateTracks("alpha.mp3", "beta.mp3");
-        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
         using var playerScope = player;
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         viewModel.SearchText = "nomatch";
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
 
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
@@ -236,7 +238,9 @@ public sealed partial class MainWindowViewModelTests
         using var viewModel = CreateViewModel(out var player, out var dispatcher);
         using var playerScope = player;
         player.Duration = TimeSpan.FromHours(2) + TimeSpan.FromMinutes(3) + TimeSpan.FromSeconds(4);
-        player.Position = TimeSpan.FromMinutes(61) + TimeSpan.FromSeconds(9);
+        var position = TimeSpan.FromMinutes(61) + TimeSpan.FromSeconds(9);
+        Assert.AreEqual(1, player.PositionChangedSubscriberCount);
+        player.RaisePositionChanged(position);
 
         Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
 
@@ -278,20 +282,29 @@ public sealed partial class MainWindowViewModelTests
     public async Task Dispose_StopsPlaybackAndUnsubscribesFromEndReached()
     {
         var tracks = CreateTracks("one.mp3", "two.mp3");
-        var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
         using var playerScope = player;
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        player.RaisePositionChanged(TimeSpan.FromSeconds(3));
+        dispatcher.RunPending();
+        Assert.AreEqual("0:03", viewModel.PositionText, StringComparer.Ordinal);
         var stopCount = player.StopCount;
 
-        viewModel.Dispose();
+        await viewModel.ShutdownAsync().ConfigureAwait(false);
         player.RaiseEndReached();
-        dispatcher.RunPending();
+        player.RaisePositionChanged(TimeSpan.FromSeconds(4));
 
         Assert.AreEqual(stopCount + 1, player.StopCount);
         Assert.AreEqual(1, player.PlayedPaths.Count);
+        Assert.AreEqual(0, player.PositionChangedSubscriberCount);
+        Assert.IsFalse(dispatcher.WaitAndRunPending(TimeSpan.FromMilliseconds(10)));
     }
 
+    [SuppressMessage(
+        "Reliability",
+        "CA2000",
+        Justification = "The returned view model owns and disposes the injected hotkey service.")]
     private static MainWindowViewModel CreateViewModel(
         out StubAudioPlayer player,
         out QueuedDispatcher dispatcher,
@@ -300,12 +313,15 @@ public sealed partial class MainWindowViewModelTests
     {
         player = new StubAudioPlayer();
         dispatcher = new QueuedDispatcher();
+        var hotkeyService = new StubGlobalHotkeyService();
         return new MainWindowViewModel(
             exception is null
                 ? new StubMusicLibrary(tracks ?? [])
                 : new StubMusicLibrary(exception),
             player,
-            dispatcher);
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeyService);
     }
 
     private static MusicTrack[] CreateTracks(params string[] names)

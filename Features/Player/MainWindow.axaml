@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Tsuki.Features.Player"
-        xmlns:library="using:Tsuki.Core.Library"
+        xmlns:views="using:Tsuki.Features.Player.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
@@ -10,231 +10,22 @@
         Icon="/Assets/icon.png"
         Title="Tsuki"
         Width="720" Height="600" MinWidth="520" MinHeight="460"
-        ExtendClientAreaToDecorationsHint="True"
         Classes="chrome"
         KeyDown="Window_KeyDown"
         PointerPressed="Window_PointerPressed">
-    <Grid Margin="16,40,16,16" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="10">
-        <Border Grid.Row="0" Classes="header-panel rounded-lg" Padding="16,8">
-            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <PathIcon Width="22" Height="22" Data="{DynamicResource IconTsuki}"
-                              Foreground="{DynamicResource MoonGold}" />
-                    <TextBlock Text="月" Classes="text-lg text-gold" VerticalAlignment="Center" />
-                    <StackPanel Spacing="1">
-                        <TextBlock Text="TSUKI" Classes="text-lg font-bold text-primary" />
-                        <TextBlock Text="A SMALL SKY BETWEEN US" Classes="text-xs text-secondary" />
-                    </StackPanel>
-                </StackPanel>
-                <Button Grid.Column="1" Click="ChooseFolder_Click"
-                        ToolTip.Tip="Choose music folder"
-                        AutomationProperties.Name="Choose music folder"
-                        Classes="btn-ghost cursor-hand">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <PathIcon Width="16" Height="16" Data="{DynamicResource IconFolder}"
-                                  Foreground="{DynamicResource MoonGold}" />
-                        <TextBlock Text="Choose music folder" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="1" Classes="surface-glass border-ice rounded-sm" Padding="16,6">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                <TextBlock Text="LIBRARY" Classes="text-xs font-semibold text-muted"
-                           VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding FolderStatus}"
-                           Classes="text-xs text-muted"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
-            <Border Grid.Row="0" Classes="surface-1 border-ice rounded-md search-surface">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="16,0">
-                    <PathIcon Width="16" Height="16" Data="{DynamicResource IconSearch}"
-                              Foreground="{DynamicResource TextMuted}"
-                              VerticalAlignment="Center" />
-                    <TextBox Grid.Column="1" PlaceholderText="Search tracks"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             Classes="search-input" Padding="0,8" />
-                </Grid>
-            </Border>
-            <Border Grid.Row="1" Classes="library-panel border-ice rounded-md">
-                <Grid RowDefinitions="Auto,*,Auto" ClipToBounds="True">
-                    <Border Grid.Row="0" BorderBrush="{DynamicResource BorderIce}"
-                            BorderThickness="0,0,0,1" Padding="16,10">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="TRACK LIBRARY"
-                                       Classes="text-xs font-semibold text-secondary"
-                                       VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding VisibleTracks.Count, StringFormat={}{0:00} TRACKS}"
-                                       Classes="text-xs font-semibold text-muted tnum"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
-                    <Grid Grid.Row="1">
-                        <Image Source="/Assets/bg-vector.png"
-                               Stretch="Uniform"
-                               HorizontalAlignment="Right"
-                               RenderTransformOrigin="50%,50%"
-                               Opacity="0.16"
-                               IsHitTestVisible="False">
-                            <Image.RenderTransform>
-                                <RotateTransform Angle="-15" />
-                            </Image.RenderTransform>
-                        </Image>
-                        <Grid IsHitTestVisible="False">
-                            <Ellipse Width="230" Height="230" Fill="{DynamicResource FrostHalo}"
-                                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                                     Margin="0,20,20,0" />
-                            <PathIcon Width="96" Height="96" HorizontalAlignment="Right"
-                                      VerticalAlignment="Top" Margin="0,30,54,0" Opacity="0.09"
-                                      Data="{DynamicResource IconTsuki}"
-                                      Foreground="{DynamicResource IceCyan}" />
-                        </Grid>
-                        <ListBox ItemsSource="{Binding VisibleTracks}"
-                                 SelectedItem="{Binding SelectedTrack}"
-                                 DoubleTapped="TrackList_DoubleTapped"
-                                 Background="Transparent" Margin="0,8">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel />
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="library:MusicTrack">
-                                    <Border MinHeight="36" Padding="12,5"
-                                            Classes="track-row"
-                                            Classes.active="{Binding IsPlaying}">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Text="{Binding DisplayName}"
-                                                       Classes="text-base text-primary"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       VerticalAlignment="Center" />
-                                            <Border Grid.ColumnSpan="2" BorderBrush="#263B5168"
-                                                    BorderThickness="0,0,0,1"
-                                                    VerticalAlignment="Bottom"
-                                                    IsHitTestVisible="False" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderIce}"
-                            BorderThickness="0,1,0,0" Padding="14,8">
-                        <TextBlock Text="DOUBLE-CLICK A TRACK TO PLAY"
-                                   Classes="text-xs text-muted"
-                                   VerticalAlignment="Center" />
-                    </Border>
-                </Grid>
-            </Border>
-        </Grid>
-
-        <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="2">
-            <StackPanel Grid.Row="0" Margin="16,0" Spacing="1">
-                <TextBlock Text="{Binding PlaybackStatus}" Classes="text-sm text-primary"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding StorageStatus}" Classes="text-xs text-muted"
-                           TextTrimming="CharacterEllipsis" />
+    <Grid Margin="16,40,16,16" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10"
+                    Margin="8,4,8,2" VerticalAlignment="Center">
+            <PathIcon Width="24" Height="24" Data="{DynamicResource IconTsuki}"
+                      Foreground="{DynamicResource MoonGold}" />
+            <StackPanel Spacing="1">
+                <TextBlock Text="Tsuki" Classes="text-primary wordmark" />
+                <TextBlock Text="A small sky between us" Classes="text-xs text-secondary" />
             </StackPanel>
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="16,0">
-                <TextBlock Grid.Column="0" Text="{Binding PositionText}" Classes="text-xs text-secondary tnum"
-                           VerticalAlignment="Center" />
-                <Slider Grid.Column="1" Classes="seek-slider"
-                        Minimum="0" Maximum="{Binding DurationSeconds}"
-                        Value="{Binding PositionSeconds, Mode=TwoWay}"
-                        IsEnabled="{Binding IsSeekEnabled}" VerticalAlignment="Center">
-                    <Slider.Resources>
-                        <GridLength x:Key="SliderPreContentMargin">0</GridLength>
-                        <GridLength x:Key="SliderPostContentMargin">0</GridLength>
-                        <x:Double x:Key="SliderHorizontalHeight">30</x:Double>
-                    </Slider.Resources>
-                </Slider>
-                <TextBlock Grid.Column="2" Text="{Binding DurationText}" Classes="text-xs text-secondary tnum"
-                           VerticalAlignment="Center" />
-            </Grid>
-        </Grid>
+        </StackPanel>
 
-        <Border Grid.Row="4" Classes="surface-glass border-ice rounded-md" Padding="16,8">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
-                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button Command="{Binding ToggleMuteCommand}" Classes="btn-icon cursor-hand"
-                            MinWidth="28" MinHeight="28" Padding="4"
-                            ToolTip.Tip="Mute or unmute" AutomationProperties.Name="Mute or unmute">
-                        <Grid Width="16" Height="16">
-                            <PathIcon Width="16" Height="16" Data="{DynamicResource IconVolumeHigh}"
-                                      Foreground="{DynamicResource IceCyan}"
-                                      IsVisible="{Binding ShowVolumeIcon}" />
-                            <PathIcon Width="16" Height="16" Data="{DynamicResource IconVolumeMute}"
-                                      Foreground="{DynamicResource TextMuted}"
-                                      IsVisible="{Binding ShowMuteIcon}" />
-                        </Grid>
-                    </Button>
-                    <Slider Width="110" MaxWidth="120" Classes="volume-slider"
-                            Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}"
-                            VerticalAlignment="Center">
-                        <Slider.Resources>
-                            <GridLength x:Key="SliderPreContentMargin">0</GridLength>
-                            <GridLength x:Key="SliderPostContentMargin">0</GridLength>
-                            <x:Double x:Key="SliderHorizontalHeight">38</x:Double>
-                        </Slider.Resources>
-                    </Slider>
-                    <TextBlock Text="{Binding Volume, StringFormat={}{0:0}%}"
-                               Classes="text-xs text-muted tnum" VerticalAlignment="Center"
-                               MinWidth="32" TextAlignment="Right" />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            VerticalAlignment="Center">
-                    <Button Command="{Binding PreviousCommand}" Classes="btn-icon cursor-hand"
-                            ToolTip.Tip="Previous track" AutomationProperties.Name="Previous track">
-                        <PathIcon Width="18" Height="18" Data="{DynamicResource IconPrevious}" />
-                    </Button>
-                    <Button Command="{Binding TogglePlayCommand}"
-                            Classes="btn-icon btn-accent cursor-hand"
-                            ToolTip.Tip="Play or pause" AutomationProperties.Name="Play or pause">
-                        <Grid Width="18" Height="18">
-                            <PathIcon Data="{DynamicResource IconPlay}" IsVisible="{Binding ShowPlayIcon}" />
-                            <PathIcon Data="{DynamicResource IconPause}" IsVisible="{Binding ShowPauseIcon}" />
-                        </Grid>
-                    </Button>
-                    <Button Command="{Binding NextCommand}" Classes="btn-icon cursor-hand"
-                            ToolTip.Tip="Next track" AutomationProperties.Name="Next track">
-                        <PathIcon Width="18" Height="18" Data="{DynamicResource IconNext}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="5" Classes="hotkey-panel rounded-md" Padding="16,8,16,10">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBlock Text="HOTKEYS" Classes="text-xs text-muted" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <TextBlock Text="PREV" Classes="text-xs text-muted" VerticalAlignment="Center" />
-                        <TextBox x:Name="PreviousShortcutTextBox" Width="58" Height="20"
-                                 Text="{Binding PreviousShortcut, Mode=TwoWay}" IsReadOnly="True"
-                                 KeyDown="ShortcutTextBox_KeyDown"
-                                 Classes="text-xs shortcut-keycap" Padding="5,2" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <TextBlock Text="PLAY" Classes="text-xs text-muted" VerticalAlignment="Center" />
-                        <TextBox x:Name="PlayPauseShortcutTextBox" Width="58" Height="20"
-                                 Text="{Binding PlayPauseShortcut, Mode=TwoWay}" IsReadOnly="True"
-                                 KeyDown="ShortcutTextBox_KeyDown"
-                                 Classes="text-xs shortcut-keycap" Padding="5,2" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <TextBlock Text="NEXT" Classes="text-xs text-muted" VerticalAlignment="Center" />
-                        <TextBox x:Name="NextShortcutTextBox" Width="58" Height="20"
-                                 Text="{Binding NextShortcut, Mode=TwoWay}" IsReadOnly="True"
-                                 KeyDown="ShortcutTextBox_KeyDown"
-                                 Classes="text-xs shortcut-keycap" Padding="5,2" />
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
-        </Border>
+        <views:LibraryView Grid.Row="1" />
+        <views:PlayerDockView Grid.Row="2" />
+        <views:ShortcutsBarView Grid.Row="3" />
     </Grid>
 </Window>

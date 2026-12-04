@@ -4,9 +4,9 @@ using System.Collections.Generic;
 
 namespace Tsuki.Features.Player;
 
-internal partial class MainWindow
+internal static class PlayerShortcut
 {
-    private static string FormatShortcut(Key key, KeyModifiers modifiers)
+    public static string Format(Key key, KeyModifiers modifiers)
     {
         var parts = new List<string>();
         if (modifiers.HasFlag(KeyModifiers.Control))
@@ -33,7 +33,7 @@ internal partial class MainWindow
         return string.Join('+', parts);
     }
 
-    private static bool MatchesShortcut(Key key, KeyModifiers modifiers, string? shortcut)
+    public static bool Matches(Key key, KeyModifiers modifiers, string? shortcut)
     {
         if (string.IsNullOrWhiteSpace(shortcut))
         {

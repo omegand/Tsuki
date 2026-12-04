@@ -6,9 +6,17 @@ Fluent2 12.2.1 adds 14px above and below the track, making hover bounds taller t
 
 Set local `SliderPreContentMargin` and `SliderPostContentMargin` to `0`. Match `SliderHorizontalHeight`, Slider `MinHeight`, Track, and RepeatButton heights.
 
-Current hitboxes: seek 30px; volume 38px. See [MainWindow.axaml](./Features/Player/MainWindow.axaml) and [Sliders.axaml](./Common/Styles/Components/Sliders.axaml).
+Current hitboxes: seek 30px; volume 38px. See [PlayerDockView.axaml](./Features/Player/Views/PlayerDockView.axaml) and [Sliders.axaml](./Common/Styles/Components/Sliders.axaml).
 
 RepeatButton ignores `BorderBrush` and `BorderThickness`; debug outlines require a template overlay.
+
+# Global hotkey quirks
+
+Windows global hotkeys use a `WH_KEYBOARD_LL` low-level hook because the shortcut editor accepts arbitrary Avalonia key combinations, including bare keys and keys that `RegisterHotKey` cannot represent. `RegisterHotKey` also requires an HWND/message-pump target, while the hook works without a window.
+
+The hook callback does no blocking work: it maps the virtual key, reads the current modifier state, and raises `KeyPressed`. `MainWindowViewModel` immediately posts the action to the UI dispatcher. Keep it that way; Windows can silently unhook a low-level hook if its callback stalls for roughly 300 ms.
+
+Non-Windows builds use `NoOpGlobalHotkeyService` so startup does not try to P/Invoke `user32.dll`.
 
 # Audio quirks
 

@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Tsuki.Features.Player"
+             x:Class="Tsuki.Features.Player.Views.PlayerDockView"
+             x:DataType="local:MainWindowViewModel">
+    <Border Classes="player-dock rounded-lg" Padding="16,10">
+        <Grid>
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                <StackPanel Grid.Row="0" VerticalAlignment="Center" Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding CurrentTrackDisplayName}"
+                                   Classes="text-base font-semibold text-primary"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Classes="playing-badge"
+                                Padding="8,3" MaxWidth="170">
+                            <TextBlock Text="{Binding PlaybackBadge}"
+                                       Classes="text-xs font-semibold"
+                                       Foreground="{DynamicResource Sakura}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding StorageStatus}" Classes="text-xs text-muted"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0" Text="{Binding PositionText}"
+                               Classes="text-xs text-secondary tnum"
+                               VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Classes="seek-slider"
+                            Minimum="0" Maximum="{Binding DurationSeconds}"
+                            Value="{Binding PositionSeconds, Mode=TwoWay}"
+                            IsEnabled="{Binding IsSeekEnabled}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding DurationText}"
+                               Classes="text-xs text-secondary tnum"
+                               VerticalAlignment="Center" />
+                </Grid>
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Command="{Binding ToggleMuteCommand}" Classes="btn-icon cursor-hand p-1"
+                                MinWidth="28" MinHeight="28"
+                                ToolTip.Tip="Mute or unmute"
+                                AutomationProperties.Name="Mute or unmute">
+                            <Grid Width="16" Height="16">
+                                <PathIcon Width="16" Height="16"
+                                          Data="{DynamicResource IconVolumeHigh}"
+                                          Foreground="{DynamicResource IceCyan}"
+                                          IsVisible="{Binding !IsMuted}" />
+                                <PathIcon Width="16" Height="16"
+                                          Data="{DynamicResource IconVolumeMute}"
+                                          Foreground="{DynamicResource TextMuted}"
+                                          IsVisible="{Binding IsMuted}" />
+                            </Grid>
+                        </Button>
+                        <Slider Width="110" MaxWidth="120" Classes="volume-slider"
+                                Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}"
+                                VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Volume, StringFormat={}{0:0}%}"
+                                   Classes="text-xs text-muted tnum" VerticalAlignment="Center"
+                                   MinWidth="32" TextAlignment="Right" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                VerticalAlignment="Center">
+                        <Button Command="{Binding PreviousCommand}"
+                                Classes="btn-icon btn-transport-small cursor-hand"
+                                ToolTip.Tip="Previous track"
+                                AutomationProperties.Name="Previous track">
+                            <PathIcon Width="16" Height="16"
+                                      Data="{DynamicResource IconPrevious}" />
+                        </Button>
+                        <Button Command="{Binding TogglePlayCommand}"
+                                Classes="btn-icon btn-accent btn-play cursor-hand"
+                                ToolTip.Tip="Play or pause"
+                                AutomationProperties.Name="Play or pause">
+                            <Grid Width="18" Height="18">
+                                <PathIcon Data="{DynamicResource IconPlay}"
+                                          IsVisible="{Binding !IsPlaying}" />
+                                <PathIcon Data="{DynamicResource IconPause}"
+                                          IsVisible="{Binding IsPlaying}" />
+                            </Grid>
+                        </Button>
+                        <Button Command="{Binding NextCommand}"
+                                Classes="btn-icon btn-transport-small cursor-hand"
+                                ToolTip.Tip="Next track"
+                                AutomationProperties.Name="Next track">
+                            <PathIcon Width="16" Height="16" Data="{DynamicResource IconNext}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

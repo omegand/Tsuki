@@ -1,0 +1,82 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Tsuki.Core.Settings;
+
+namespace Tsuki.Features.Player;
+
+internal sealed partial class MainWindowViewModel
+{
+    public void Dispose()
+    {
+        if (!TryBeginDispose())
+        {
+            return;
+        }
+
+        if (_playbackSemaphore.Wait(0))
+        {
+            try
+            {
+                _musicPlayer.Dispose();
+            }
+            finally
+            {
+                _ = _playbackSemaphore.Release();
+            }
+        }
+        else
+        {
+            _ = DisposeMusicPlayerAsync();
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    public async ValueTask ShutdownAsync()
+    {
+        if (!TryBeginDispose())
+        {
+            return;
+        }
+
+        await DisposeMusicPlayerAsync().ConfigureAwait(false);
+    }
+
+    public async Task CloseAsync(WindowSettings settings)
+    {
+        await SaveWindowAndVolumeAsync(settings).ConfigureAwait(true);
+        await ShutdownAsync().ConfigureAwait(true);
+    }
+
+    private bool TryBeginDispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return false;
+        }
+
+        _ = Interlocked.Increment(ref _playRequestVersion);
+        _searchDebouncer.Dispose();
+        _globalHotkeyService.KeyPressed -= GlobalHotkeyService_KeyPressed;
+        _globalHotkeyService.Stop();
+        _globalHotkeyService.Dispose();
+        _musicPlayer.EndReached -= MusicPlayer_EndReached;
+        _musicPlayer.PositionChanged -= MusicPlayer_PositionChanged;
+        _musicPlayer.Stop();
+        return true;
+    }
+
+    private async Task DisposeMusicPlayerAsync()
+    {
+        await _playbackSemaphore.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            _musicPlayer.Dispose();
+        }
+        finally
+        {
+            _ = _playbackSemaphore.Release();
+        }
+    }
+}

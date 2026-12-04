@@ -1,21 +1,54 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using Tsuki.Core.Library;
 
 namespace Tsuki.Features.Player;
 
 internal sealed partial class MainWindowViewModel
 {
+    private void ScheduleVisibleTracksRefresh()
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
+        _searchDebouncer.Schedule(() =>
+        {
+            if (Volatile.Read(ref _disposed) == 0)
+            {
+                RefreshVisibleTracks();
+            }
+        });
+    }
+
     private void RefreshVisibleTracks()
     {
-        VisibleTracks.Clear();
-
-        foreach (var track in Tracks)
+        if (string.IsNullOrWhiteSpace(SearchText))
         {
-            if (track.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+            VisibleTracks.ReplaceAll(_tracks);
+            return;
+        }
+
+        var matches = new List<MusicTrack>();
+        foreach (var track in _tracks)
+        {
+            if (MatchesSearch(track))
             {
-                VisibleTracks.Add(track);
+                matches.Add(track);
             }
         }
+
+        VisibleTracks.ReplaceAll(matches);
+    }
+
+    private bool MatchesSearch(MusicTrack track)
+    {
+        return track.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+               track.DisplayName.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+               track.Artist.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task MoveTrackAsync(int offset)
@@ -25,8 +58,8 @@ internal sealed partial class MainWindowViewModel
             return;
         }
 
-        var visibleIndex = _currentTrackIndex >= 0 && _currentTrackIndex < Tracks.Count
-            ? VisibleTracks.IndexOf(Tracks[_currentTrackIndex])
+        var visibleIndex = _currentTrackIndex >= 0 && _currentTrackIndex < _tracks.Count
+            ? VisibleTracks.IndexOf(_tracks[_currentTrackIndex])
             : -1;
 
         var nextVisibleIndex = visibleIndex < 0
@@ -34,7 +67,7 @@ internal sealed partial class MainWindowViewModel
             : (visibleIndex + offset + VisibleTracks.Count) % VisibleTracks.Count;
 
         var nextTrack = VisibleTracks[nextVisibleIndex];
-        _currentTrackIndex = Tracks.IndexOf(nextTrack);
+        _currentTrackIndex = _tracks.IndexOf(nextTrack);
         SelectedTrack = nextTrack;
         await StartTrackAsync(_currentTrackIndex).ConfigureAwait(true);
     }

@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -7,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 
 using Tsuki.Common.Threading;
 using Tsuki.Core.Audio;
+using Tsuki.Core.Input;
 using Tsuki.Core.Library;
 using Tsuki.Core.Settings;
 using Tsuki.Features.Player;
@@ -34,10 +36,13 @@ internal sealed class TsukiApplication : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var dispatcher = new AvaloniaMainThreadDispatcher();
+            var settingsStore = new SqliteSettingsStore();
             var viewModel = new MainWindowViewModel(
                 new MusicLibrary(),
                 new MusicPlayer(),
-                dispatcher);
+                dispatcher,
+                settingsStore,
+                CreateGlobalHotkeyService(OperatingSystem.IsWindows()));
 
 #if ENABLE_PLAYBACK_API
             var apiHost = new PlaybackApiHost(
@@ -46,9 +51,16 @@ internal sealed class TsukiApplication : Application
             desktop.Exit += (_, _) => apiHost.DisposeAsync().AsTask().GetAwaiter().GetResult();
 #endif
 
-            desktop.MainWindow = new MainWindow(viewModel, new SqliteSettingsStore());
+            desktop.MainWindow = new MainWindow(viewModel);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    internal static IGlobalHotkeyService CreateGlobalHotkeyService(bool isWindows)
+    {
+        return isWindows
+            ? new WindowsGlobalHotkeyService()
+            : new NoOpGlobalHotkeyService();
     }
 }

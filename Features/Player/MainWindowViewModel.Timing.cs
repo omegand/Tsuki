@@ -22,12 +22,11 @@ internal sealed partial class MainWindowViewModel
         IsSeekEnabled = value > 0;
     }
 
-    private void UpdatePosition(object? state)
+    private void MusicPlayer_PositionChanged(object? sender, TimeSpan position)
     {
         _mainThreadDispatcher.Post(() =>
         {
             var duration = _musicPlayer.Duration;
-            var position = _musicPlayer.Position;
             _isUpdatingPosition = true;
             DurationSeconds = duration.TotalSeconds;
             DurationText = FormatTime(duration);

@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Tsuki.Features.Player"
+             xmlns:library="using:Tsuki.Core.Library"
+             x:Class="Tsuki.Features.Player.Views.LibraryView"
+             x:DataType="local:MainWindowViewModel">
+    <Border Classes="library-panel border-ice rounded-md">
+        <Grid RowDefinitions="Auto,*,Auto" ClipToBounds="True">
+            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderIce}"
+                    BorderThickness="0,0,0,1" Padding="16,10">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Track library"
+                                   Classes="text-xs font-semibold text-secondary"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding VisibleTracks.Count, StringFormat={}{0:00} tracks}"
+                                   Classes="text-xs font-semibold text-muted tnum"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <PathIcon Width="16" Height="16" Data="{DynamicResource IconSearch}"
+                                  Foreground="{DynamicResource TextMuted}"
+                                  VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" PlaceholderText="Search tracks"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Classes="search-input" Padding="0,6" />
+                    </Grid>
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="Library:" Classes="text-xs font-semibold text-muted"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding FolderStatus}"
+                                   Classes="text-xs text-muted"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2" Click="ChooseFolder_Click"
+                                ToolTip.Tip="Choose music folder"
+                                AutomationProperties.Name="Choose music folder"
+                                Classes="btn-ghost cursor-hand">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Width="16" Height="16"
+                                          Data="{DynamicResource IconFolder}"
+                                          Foreground="{DynamicResource MoonGold}" />
+                                <TextBlock Text="Choose music folder"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="1">
+                <Path Data="{DynamicResource BgVector}"
+                      Fill="{DynamicResource BgVectorFill}"
+                      Stretch="Uniform"
+                      HorizontalAlignment="Right"
+                      RenderTransformOrigin="50%,50%"
+                      Opacity="0.12"
+                      IsHitTestVisible="False">
+                    <Path.RenderTransform>
+                        <RotateTransform Angle="-15" />
+                    </Path.RenderTransform>
+                </Path>
+                <Grid IsHitTestVisible="False">
+                    <Ellipse Width="270" Height="270" Fill="{DynamicResource FrostHalo}"
+                             HorizontalAlignment="Right" VerticalAlignment="Top"
+                             Margin="0,4,0,0" />
+                    <PathIcon Width="112" Height="112" HorizontalAlignment="Right"
+                              VerticalAlignment="Top" Margin="0,18,40,0" Opacity="0.17"
+                              Data="{DynamicResource IconTsuki}"
+                              Foreground="{DynamicResource Sakura}" />
+                </Grid>
+                <ListBox ItemsSource="{Binding VisibleTracks}"
+                         SelectedItem="{Binding SelectedTrack}"
+                         DoubleTapped="TrackList_DoubleTapped"
+                         Background="Transparent" Margin="0,8">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="library:MusicTrack">
+                            <Border MinHeight="44" Padding="12,6"
+                                    Classes="track-row rounded-sm"
+                                    Classes.active="{Binding IsPlaying}">
+                                <Grid RowDefinitions="Auto,Auto" RowSpacing="1">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               Classes="text-sm text-primary track-title"
+                                               Classes.active="{Binding IsPlaying}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Row="1" Text="{Binding Artist}"
+                                               Classes="text-xs text-muted"
+                                               IsVisible="{Binding HasArtist}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderIce}"
+                    BorderThickness="0,1,0,0" Padding="14,8">
+                <TextBlock Text="Double-click a track to play"
+                           Classes="text-xs text-muted"
+                           VerticalAlignment="Center" />
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

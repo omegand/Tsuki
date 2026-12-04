@@ -16,11 +16,14 @@ public sealed class PlaybackApiServiceTests
             new MusicTrack("two.mp3"),
         };
         using var player = new StubAudioPlayer();
+        using var hotkeyService = new StubGlobalHotkeyService();
         var dispatcher = new QueuedDispatcher();
         using var viewModel = new MainWindowViewModel(
             new StubMusicLibrary(tracks),
             player,
-            dispatcher);
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeyService);
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         var service = new PlaybackApiService(viewModel, dispatcher);
 
@@ -69,11 +72,14 @@ public sealed class PlaybackApiServiceTests
     public async Task PlayAsync_ReturnsNullForUnknownTrackIndex()
     {
         using var player = new StubAudioPlayer();
+        using var hotkeyService = new StubGlobalHotkeyService();
         var dispatcher = new QueuedDispatcher();
         using var viewModel = new MainWindowViewModel(
             new StubMusicLibrary(new MusicTrack("one.mp3")),
             player,
-            dispatcher);
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeyService);
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         var service = new PlaybackApiService(viewModel, dispatcher);
 

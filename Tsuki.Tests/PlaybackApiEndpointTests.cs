@@ -14,10 +14,13 @@ public sealed class PlaybackApiEndpointTests
     {
         var dispatcher = new QueuedDispatcher();
         using var player = new StubAudioPlayer();
+        using var hotkeyService = new StubGlobalHotkeyService();
         using var viewModel = new MainWindowViewModel(
             new StubMusicLibrary(new MusicTrack("one.mp3")),
             player,
-            dispatcher);
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeyService);
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
         var apiHost = new PlaybackApiHost(
             new PlaybackApiService(viewModel, dispatcher),
