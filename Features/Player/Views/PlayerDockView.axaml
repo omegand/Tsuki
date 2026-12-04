@@ -30,8 +30,6 @@
                 <Slider x:Name="SeekSlider" Grid.Column="1" Classes="seek-slider"
                         Minimum="0" Maximum="{Binding DurationSeconds}"
                         Value="{Binding PositionSeconds, Mode=TwoWay}"
-                        PointerPressed="SeekSlider_PointerPressed"
-                        PointerReleased="SeekSlider_PointerReleased"
                         PointerCaptureLost="SeekSlider_PointerCaptureLost"
                         IsEnabled="{Binding IsSeekEnabled}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="2" Text="{Binding DurationText}"

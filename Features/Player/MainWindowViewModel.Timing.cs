@@ -32,7 +32,7 @@ internal sealed partial class MainWindowViewModel
 
     public void BeginSeek()
     {
-        _seekDebouncer.Dispose();
+        _seekDebouncer.Cancel();
         _isSeekPending = false;
         _isUserSeeking = true;
     }
@@ -46,7 +46,7 @@ internal sealed partial class MainWindowViewModel
 
         _isUserSeeking = false;
         _isSeekPending = false;
-        _seekDebouncer.Dispose();
+        _seekDebouncer.Cancel();
         if (DurationSeconds > 0)
         {
             _musicPlayer.Seek(TimeSpan.FromSeconds(Math.Clamp(PositionSeconds, 0, DurationSeconds)));
@@ -55,7 +55,7 @@ internal sealed partial class MainWindowViewModel
 
     private void CancelPendingSeek()
     {
-        _seekDebouncer.Dispose();
+        _seekDebouncer.Cancel();
         _isSeekPending = false;
         _isUserSeeking = false;
     }

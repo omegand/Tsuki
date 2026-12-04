@@ -27,6 +27,18 @@ internal sealed class SearchDebouncer : IDisposable
         _ = RunAsync(action, next.Token);
     }
 
+    public void Cancel()
+    {
+        var pending = Interlocked.Exchange(location1: ref _pending, value: null);
+        if (pending is null)
+        {
+            return;
+        }
+
+        pending.Cancel();
+        pending.Dispose();
+    }
+
     private async Task RunAsync(Action action, CancellationToken cancellationToken)
     {
         try
@@ -48,13 +60,6 @@ internal sealed class SearchDebouncer : IDisposable
 
     public void Dispose()
     {
-        var pending = Interlocked.Exchange(location1: ref _pending, value: null);
-        if (pending is null)
-        {
-            return;
-        }
-
-        pending.Cancel();
-        pending.Dispose();
+        Cancel();
     }
 }

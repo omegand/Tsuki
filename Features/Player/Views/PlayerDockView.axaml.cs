@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Tsuki.Features.Player.Views;
@@ -13,6 +14,8 @@ internal sealed partial class PlayerDockView : UserControl
     public PlayerDockView()
     {
         InitializeComponent();
+        SeekSlider.AddHandler(PointerPressedEvent, SeekSlider_PointerPressed, RoutingStrategies.Tunnel);
+        SeekSlider.AddHandler(PointerReleasedEvent, SeekSlider_PointerReleased, RoutingStrategies.Tunnel);
     }
 
     private void SeekSlider_PointerPressed(object? sender, PointerPressedEventArgs e)

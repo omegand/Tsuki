@@ -59,6 +59,7 @@ internal sealed partial class MainWindowViewModel
         _ = Interlocked.Increment(ref _playRequestVersion);
         _searchDebouncer.Dispose();
         CancelPendingSeek();
+        _seekDebouncer.Dispose();
         _globalHotkeyService.KeyPressed -= GlobalHotkeyService_KeyPressed;
         _globalHotkeyService.Stop();
         _globalHotkeyService.Dispose();

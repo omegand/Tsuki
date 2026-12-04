@@ -4,3 +4,4 @@
 3. Add "launch on startup" setting
 4. Add "clear" button to search bar
 5. Search bar visuals aren't good
+6. Track text inside of list row is not vertically centered.
