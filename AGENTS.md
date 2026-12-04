@@ -25,7 +25,7 @@ Sandbox/          # [TBD] Test files, experimental prototypes, and scratchpads
 
 * **Modern & AOT-Friendly:** Target current stable .NET and Avalonia versions, avoid deprecated APIs, and write code compatible with Native AOT and trimming.
 * **CommunityToolkit.Mvvm:** Use source generators (`[ObservableProperty]`, `[RelayCommand]`) instead of manual `INotifyPropertyChanged` boilerplate.
-* **Compiled Bindings & ViewLocator:** Use `x:DataType` compiled bindings in XAML and keep `ViewLocator` compatible with feature-slice namespaces without heavy runtime reflection.
+* **Compiled Bindings:** Use `x:DataType` compiled bindings in XAML and avoid heavy runtime reflection.
 * **UI Virtualization & Threading:** Use virtualized panels (`VirtualizingStackPanel` in `ListBox` or `ItemsRepeater`) for large collections. Run file I/O, tag/metadata parsing, image decoding, and indexing off the UI thread (`async`/`await`, `Task.Run`).
 * **Resource Disposal:** Dispose bitmaps, audio streams, and unmanaged resources (`IDisposable` / `IAsyncDisposable`) when switching tracks or scrolling artwork.
 * **Decoupled Audio:** Hide the audio backend behind `IAudioPlayerService` and push playback state changes (play, pause, seek, track end, volume) via events, observables, or async streams.
@@ -49,6 +49,6 @@ Sandbox/          # [TBD] Test files, experimental prototypes, and scratchpads
 
 - `App/App.axaml` loads `Fluent2Theme`, theme resource dictionaries, and global styles in that order.
 - Theme colors, metrics, and icons live in `Common/Theme/`. Reusable utilities and components live in `Common/Styles/Utilities/` and `Common/Styles/Components/`.
-- Prefer existing resource keys and utility classes such as `surface-*`, `rounded-*`, `text-*`, `btn-*`, `track-row`, and `p-*`, `px-*`, `py-*`, `m-*`.
+- Prefer existing resource keys and utility classes such as `rounded-*`, `text-*`, `btn-*`, `track-row`, `cursor-hand`, and `p-1`.
 - Use `DynamicResource` for theme values and `Classes` for reusable visual variants. Define states with Avalonia pseudo-classes such as `:pointerover`, `:focus`, `:pressed`, `:selected`, and dynamic `Classes.foo` bindings.
 - Add new global dictionaries or style includes to `App/App.axaml`. Keep colors, brushes, spacing, radius, icons, and window chrome out of feature code and code-behind.

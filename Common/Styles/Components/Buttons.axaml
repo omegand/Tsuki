@@ -1,26 +1,4 @@
 <Styles xmlns="https://github.com/avaloniaui">
-    <Style Selector="Button.btn-ice">
-        <Setter Property="Background" Value="{DynamicResource MoonGold}" />
-        <Setter Property="Foreground" Value="{DynamicResource Surface0}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="16,10" />
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.15" />
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
-            </Transitions>
-        </Setter>
-    </Style>
-    <Style Selector="Button.btn-ice:pointerover">
-        <Setter Property="Background" Value="{DynamicResource ButtonAccentHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
-    </Style>
-    <Style Selector="Button.btn-ice:pressed">
-        <Setter Property="Background" Value="{DynamicResource ButtonAccentPressed}" />
-    </Style>
     <Style Selector="Button.btn-ghost">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />

@@ -36,10 +36,6 @@
     <Style Selector="Slider.seek-slider /template/ Track#PART_Track > Thumb:pointerover">
         <Setter Property="Background" Value="{DynamicResource Periwinkle}" />
     </Style>
-    <Style Selector="Slider.seek-slider:pointerover /template/ Track#PART_Track">
-        <Setter Property="Height" Value="32" />
-        <Setter Property="MinHeight" Value="32" />
-    </Style>
     <Style Selector="Slider.seek-slider:pointerover">
         <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
     </Style>

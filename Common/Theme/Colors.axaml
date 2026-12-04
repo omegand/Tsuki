@@ -1,10 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Color x:Key="Surface0Color">#101020</Color>
-    <Color x:Key="Surface1Color">#19182D</Color>
-    <Color x:Key="SurfaceGlassColor">#D91E1C35</Color>
     <Color x:Key="IceCyanColor">#D8D5F5</Color>
-    <Color x:Key="FrostMintColor">#B8B5EA</Color>
     <Color x:Key="MoonGoldColor">#E8C994</Color>
     <Color x:Key="PeriwinkleColor">#B9B7ED</Color>
     <Color x:Key="SakuraColor">#E7B8D0</Color>
@@ -13,10 +10,7 @@
     <Color x:Key="TextMutedColor">#9992AD</Color>
 
     <SolidColorBrush x:Key="Surface0" Color="{StaticResource Surface0Color}" />
-    <SolidColorBrush x:Key="Surface1" Color="{StaticResource Surface1Color}" />
-    <SolidColorBrush x:Key="SurfaceGlass" Color="{StaticResource SurfaceGlassColor}" />
     <SolidColorBrush x:Key="IceCyan" Color="{StaticResource IceCyanColor}" />
-    <SolidColorBrush x:Key="FrostMint" Color="{StaticResource FrostMintColor}" />
     <SolidColorBrush x:Key="MoonGold" Color="{StaticResource MoonGoldColor}" />
     <SolidColorBrush x:Key="Periwinkle" Color="{StaticResource PeriwinkleColor}" />
     <SolidColorBrush x:Key="Sakura" Color="{StaticResource SakuraColor}" />
@@ -34,21 +28,14 @@
     <SolidColorBrush x:Key="ScrollBarThumbPressed" Color="#E8C994" />
     <SolidColorBrush x:Key="ShortcutHoverSurface" Color="#342A2947" />
     <SolidColorBrush x:Key="ButtonAccentHover" Color="#F0D8A7" />
-    <SolidColorBrush x:Key="ButtonAccentPressed" Color="#D8B981" />
     <SolidColorBrush x:Key="ButtonAccentBorder" Color="#80E8C994" />
     <SolidColorBrush x:Key="ButtonGhostHover" Color="#332B2943" />
     <SolidColorBrush x:Key="ButtonIconHover" Color="#332B2943" />
     <SolidColorBrush x:Key="TrackRowBase" Color="#001E1B35" />
-    <SolidColorBrush x:Key="PlayerDockBorder" Color="#709E91C5" />
     <SolidColorBrush x:Key="PlayerDockHighlight" Color="#14FFFFFF" />
     <SolidColorBrush x:Key="PlayingBadgeSurface" Color="#3D9384B8" />
     <SolidColorBrush x:Key="BgVectorFill" Color="#000000" />
 
-    <LinearGradientBrush x:Key="HeaderMoonlight" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#49332F58" Offset="0" />
-        <GradientStop Color="#2E292440" Offset="0.55" />
-        <GradientStop Color="#18101526" Offset="1" />
-    </LinearGradientBrush>
     <LinearGradientBrush x:Key="LibraryMoonlight" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF211D38" Offset="0" />
         <GradientStop Color="#FF1B1A32" Offset="0.55" />
@@ -77,9 +64,5 @@
         <GradientStop Color="#E8C994" Offset="0" />
         <GradientStop Color="#E0C89E" Offset="0.6" />
         <GradientStop Color="#B9B7ED" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="HotkeySurface" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#201E1A30" Offset="0" />
-        <GradientStop Color="#10171429" Offset="1" />
     </LinearGradientBrush>
 </ResourceDictionary>

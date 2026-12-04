@@ -12,17 +12,8 @@
     <Style Selector="TextBlock.text-base">
         <Setter Property="FontSize" Value="14" />
     </Style>
-    <Style Selector="TextBlock.text-lg">
-        <Setter Property="FontSize" Value="18" />
-    </Style>
-    <Style Selector="TextBlock.text-xl">
-        <Setter Property="FontSize" Value="24" />
-    </Style>
     <Style Selector="TextBlock.font-semibold">
         <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.font-bold">
-        <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="TextBlock.wordmark">
         <Setter Property="FontFamily" Value="Georgia" />
@@ -37,12 +28,6 @@
     </Style>
     <Style Selector="TextBlock.text-muted">
         <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
-    </Style>
-    <Style Selector="TextBlock.text-ice">
-        <Setter Property="Foreground" Value="{DynamicResource IceCyan}" />
-    </Style>
-    <Style Selector="TextBlock.text-gold">
-        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
     </Style>
     <Style Selector="TextBlock.tnum">
         <Setter Property="FontFamily" Value="monospace" />
