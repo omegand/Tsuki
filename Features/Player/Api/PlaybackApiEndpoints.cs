@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -23,6 +24,14 @@ internal static class PlaybackApiEndpoints
         return app;
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ASP.NET Core 11 minimal route handlers require reflection to generate OpenAPI metadata; the opt-in API preserves those endpoints.")]
+    [UnconditionalSuppressMessage(
+        "AOT",
+        "IL3050",
+        Justification = "ASP.NET Core 11 minimal route handlers require runtime code generation for OpenAPI metadata; the opt-in API preserves those endpoints.")]
     private static void MapReadEndpoints(WebApplication app, RouteGroupBuilder player)
     {
         _ = player.MapGet("/", GetStatusAsync)
@@ -45,6 +54,14 @@ internal static class PlaybackApiEndpoints
             .Produces(StatusCodes.Status404NotFound);
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ASP.NET Core 11 minimal route handlers require reflection to generate OpenAPI metadata; the opt-in API preserves those endpoints.")]
+    [UnconditionalSuppressMessage(
+        "AOT",
+        "IL3050",
+        Justification = "ASP.NET Core 11 minimal route handlers require runtime code generation for OpenAPI metadata; the opt-in API preserves those endpoints.")]
     private static void MapPlaybackEndpoints(RouteGroupBuilder player)
     {
         _ = player.MapPost("/play", PlayOrResumeAsync)
@@ -72,6 +89,14 @@ internal static class PlaybackApiEndpoints
             .Produces<PlayerStatusResponse>();
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ASP.NET Core 11 minimal route handlers require reflection to generate OpenAPI metadata; the opt-in API preserves those endpoints.")]
+    [UnconditionalSuppressMessage(
+        "AOT",
+        "IL3050",
+        Justification = "ASP.NET Core 11 minimal route handlers require runtime code generation for OpenAPI metadata; the opt-in API preserves those endpoints.")]
     private static void MapSeekEndpoint(RouteGroupBuilder player)
     {
         _ = player.MapPost("/seek", SeekAsync)
@@ -82,6 +107,14 @@ internal static class PlaybackApiEndpoints
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
     }
 
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2026",
+        Justification = "ASP.NET Core 11 minimal route handlers require reflection to generate OpenAPI metadata; the opt-in API preserves those endpoints.")]
+    [UnconditionalSuppressMessage(
+        "AOT",
+        "IL3050",
+        Justification = "ASP.NET Core 11 minimal route handlers require runtime code generation for OpenAPI metadata; the opt-in API preserves those endpoints.")]
     private static void MapVolumeEndpoint(RouteGroupBuilder player)
     {
         _ = player.MapPut("/volume", SetVolumeAsync)
