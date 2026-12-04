@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "TODO.TXT"
+      - "Tsuki.http"
+      - "Assets/readme-*.png"
+      - "Assets/*.svg"
+      - "package.json"
+      - ".gitignore"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "TODO.TXT"
+      - "Tsuki.http"
+      - "Assets/readme-*.png"
+      - "Assets/*.svg"
+      - "package.json"
+      - ".gitignore"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+      - name: Start virtual audio sink
+        run: |
+          if ! command -v pulseaudio >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pulseaudio
+          fi
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_null_sink
+      - run: dotnet test Tsuki.Tests/Tsuki.Tests.csproj --configuration Debug
