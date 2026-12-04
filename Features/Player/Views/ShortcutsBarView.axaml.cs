@@ -37,12 +37,11 @@ internal sealed partial class ShortcutsBarView : UserControl
             }
 
             var shortcut = PlayerShortcut.Format(e.Key, e.KeyModifiers);
-            textBox.Text = shortcut;
             var target = ReferenceEquals(textBox, PreviousShortcutTextBox)
-                ? "Previous"
+                ? ShortcutTarget.Previous
                 : ReferenceEquals(textBox, PlayPauseShortcutTextBox)
-                    ? "PlayPause"
-                    : "Next";
+                    ? ShortcutTarget.PlayPause
+                    : ShortcutTarget.Next;
             await ViewModel.SaveShortcutAsync(target, shortcut).ConfigureAwait(true);
             e.Handled = true;
         }

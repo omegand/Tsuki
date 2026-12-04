@@ -4,9 +4,15 @@ namespace Tsuki.Tests;
 
 internal sealed class NullSettingsStore : ISettingsStore
 {
+    public SettingsSnapshot Snapshot { get; init; } = SettingsSnapshot.Empty;
+
+    public int SelectedTrackSaveCount { get; private set; }
+
+    public int MutedSaveCount { get; private set; }
+
     public Task<SettingsSnapshot> GetSettingsSnapshotAsync()
     {
-        return Task.FromResult(SettingsSnapshot.Empty);
+        return Task.FromResult(Snapshot);
     }
 
     public Task<string?> GetLastMusicFolderAsync()
@@ -26,6 +32,7 @@ internal sealed class NullSettingsStore : ISettingsStore
 
     public Task SetLastMusicTrackAsync(string trackPath)
     {
+        SelectedTrackSaveCount++;
         return Task.CompletedTask;
     }
 
@@ -86,6 +93,7 @@ internal sealed class NullSettingsStore : ISettingsStore
 
     public Task SetIsMutedAsync(bool isMuted)
     {
+        MutedSaveCount++;
         return Task.CompletedTask;
     }
 

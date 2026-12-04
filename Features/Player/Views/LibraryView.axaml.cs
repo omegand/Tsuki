@@ -60,7 +60,7 @@ internal sealed partial class LibraryView : UserControl
         try
         {
             if (e.Source is Control source &&
-                source.FindAncestorOfType<ListBoxItem>()?.DataContext is Tsuki.Core.Library.MusicTrack track)
+                source.FindAncestorOfType<ListBoxItem>()?.DataContext is Core.Library.MusicTrack track)
             {
                 await ViewModel.ToggleTrackCommand.ExecuteAsync(track).ConfigureAwait(true);
             }

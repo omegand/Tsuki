@@ -34,7 +34,6 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.AreEqual("No folder loaded", viewModel.FolderStatus, StringComparer.Ordinal);
         Assert.AreEqual("Choose a folder to load music", viewModel.PlaybackStatus, StringComparer.Ordinal);
-        Assert.AreEqual("Play", viewModel.PlayButtonText, StringComparer.Ordinal);
         Assert.AreEqual("0:00", viewModel.PositionText, StringComparer.Ordinal);
         Assert.AreEqual("0:00", viewModel.DurationText, StringComparer.Ordinal);
         Assert.IsFalse(viewModel.IsSeekEnabled);
@@ -62,10 +61,49 @@ public sealed partial class MainWindowViewModelTests
         Assert.AreEqual(2, viewModel.VisibleTracks.Count);
         Assert.AreEqual("music", viewModel.FolderStatus, StringComparer.Ordinal);
         Assert.AreEqual("Select a track, then press Play", viewModel.PlaybackStatus, StringComparer.Ordinal);
-        Assert.AreEqual("Play", viewModel.PlayButtonText, StringComparer.Ordinal);
+        Assert.IsFalse(viewModel.IsPlaying);
         Assert.IsNull(viewModel.SelectedTrack);
         Assert.IsFalse(viewModel.Tracks.Any(track => track.IsPlaying));
         Assert.AreEqual(2, player.StopCount);
+    }
+
+    [TestMethod]
+    public async Task LoadSettingsAsync_DoesNotPersistRestoredPreferences()
+    {
+        var tracks = CreateTracks("one.mp3");
+        using var player = new StubAudioPlayer();
+        using var hotkeyService = new StubGlobalHotkeyService();
+        var dispatcher = new QueuedDispatcher();
+        var settingsStore = new NullSettingsStore
+        {
+            Snapshot = new SettingsSnapshot(
+                LastMusicFolder: "music",
+                LastMusicTrack: tracks[0].FilePath,
+                WindowWidth: null,
+                WindowHeight: null,
+                WindowX: null,
+                WindowY: null,
+                Volume: 42,
+                IsMuted: true,
+                PreviousShortcut: null,
+                PlayPauseShortcut: null,
+                NextShortcut: null),
+        };
+        using var viewModel = new MainWindowViewModel(
+            new StubMusicLibrary(tracks),
+            player,
+            dispatcher,
+            settingsStore,
+            hotkeyService);
+
+        var windowSettings = await viewModel.LoadSettingsAsync().ConfigureAwait(false);
+
+        Assert.IsNull(windowSettings);
+        Assert.IsTrue(viewModel.IsMuted);
+        Assert.AreEqual(42, viewModel.Volume);
+        Assert.AreSame(tracks[0], viewModel.SelectedTrack);
+        Assert.AreEqual(0, settingsStore.MutedSaveCount);
+        Assert.AreEqual(0, settingsStore.SelectedTrackSaveCount);
     }
 
     [TestMethod]
@@ -202,19 +240,16 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         Assert.AreSame(tracks[0], viewModel.SelectedTrack);
         Assert.IsTrue(tracks[0].IsPlaying);
-        Assert.AreEqual("Pause", viewModel.PlayButtonText, StringComparer.Ordinal);
         Assert.IsTrue(viewModel.IsPlaying);
         Assert.AreEqual("Playing: one.mp3", viewModel.PlaybackStatus, StringComparer.Ordinal);
 
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         Assert.AreEqual(1, player.PauseCount);
-        Assert.AreEqual("Play", viewModel.PlayButtonText, StringComparer.Ordinal);
         Assert.IsFalse(viewModel.IsPlaying);
         Assert.AreEqual("Paused: one.mp3", viewModel.PlaybackStatus, StringComparer.Ordinal);
 
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         Assert.AreEqual(1, player.ResumeCount);
-        Assert.AreEqual("Pause", viewModel.PlayButtonText, StringComparer.Ordinal);
         Assert.IsTrue(viewModel.IsPlaying);
         Assert.AreEqual("Playing: one.mp3", viewModel.PlaybackStatus, StringComparer.Ordinal);
         Assert.AreEqual(1, player.PlayedPaths.Count);

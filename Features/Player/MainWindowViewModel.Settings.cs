@@ -61,25 +61,33 @@ internal sealed partial class MainWindowViewModel
 
     private async Task ApplyPreferencesAsync(SettingsSnapshot snapshot)
     {
-        if (snapshot.Volume is >= 0 and <= 100)
+        _isApplyingPreferences = true;
+        try
         {
-            Volume = snapshot.Volume.Value;
+            if (snapshot.Volume is >= 0 and <= 100)
+            {
+                Volume = snapshot.Volume.Value;
+            }
+
+            if (snapshot.IsMuted.HasValue)
+            {
+                IsMuted = snapshot.IsMuted.Value;
+            }
+
+            var shortcuts = snapshot.ToShortcutSettings();
+            PreviousShortcut = shortcuts.Previous;
+            PlayPauseShortcut = shortcuts.PlayPause;
+            NextShortcut = shortcuts.Next;
+
+            if (!string.IsNullOrWhiteSpace(snapshot.LastMusicFolder) &&
+                await LoadFolderAsync(snapshot.LastMusicFolder).ConfigureAwait(true))
+            {
+                RestoreSelectedTrack(snapshot.LastMusicTrack);
+            }
         }
-
-        if (snapshot.IsMuted.HasValue)
+        finally
         {
-            IsMuted = snapshot.IsMuted.Value;
-        }
-
-        var shortcuts = snapshot.ToShortcutSettings();
-        PreviousShortcut = shortcuts.Previous;
-        PlayPauseShortcut = shortcuts.PlayPause;
-        NextShortcut = shortcuts.Next;
-
-        if (!string.IsNullOrWhiteSpace(snapshot.LastMusicFolder) &&
-            await LoadFolderAsync(snapshot.LastMusicFolder).ConfigureAwait(true))
-        {
-            RestoreSelectedTrack(snapshot.LastMusicTrack);
+            _isApplyingPreferences = false;
         }
     }
 
@@ -95,24 +103,29 @@ internal sealed partial class MainWindowViewModel
             "Could not save settings").ConfigureAwait(true);
     }
 
-    public async Task SaveShortcutAsync(string target, string shortcut)
+    public async Task SaveShortcutAsync(ShortcutTarget target, string shortcut)
     {
         try
         {
             switch (target)
             {
-                case "Previous":
+                case ShortcutTarget.Previous:
                     PreviousShortcut = shortcut;
                     await _settingsStore.SetPreviousShortcutAsync(shortcut).ConfigureAwait(true);
                     break;
-                case "PlayPause":
+                case ShortcutTarget.PlayPause:
                     PlayPauseShortcut = shortcut;
                     await _settingsStore.SetPlayPauseShortcutAsync(shortcut).ConfigureAwait(true);
                     break;
-                default:
+                case ShortcutTarget.Next:
                     NextShortcut = shortcut;
                     await _settingsStore.SetNextShortcutAsync(shortcut).ConfigureAwait(true);
                     break;
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(target),
+                        target,
+                        "Unknown shortcut target.");
             }
 
             StorageStatus = string.Empty;

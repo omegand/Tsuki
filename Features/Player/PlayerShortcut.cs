@@ -33,8 +33,14 @@ internal static class PlayerShortcut
         return string.Join('+', parts);
     }
 
-    public static bool Matches(Key key, KeyModifiers modifiers, string? shortcut)
+    public static ParsedShortcut Parse(string? shortcut)
     {
+        return TryParse(shortcut, out var parsed) ? parsed : default;
+    }
+
+    public static bool TryParse(string? shortcut, out ParsedShortcut parsed)
+    {
+        parsed = default;
         if (string.IsNullOrWhiteSpace(shortcut))
         {
             return false;
@@ -42,7 +48,7 @@ internal static class PlayerShortcut
 
         var parts = shortcut.Split('+');
         if (!Enum.TryParse<Key>(value: parts[^1], ignoreCase: true, result: out var configuredKey) ||
-            configuredKey != key)
+            configuredKey == Key.None)
         {
             return false;
         }
@@ -60,6 +66,19 @@ internal static class PlayerShortcut
             };
         }
 
-        return configuredModifiers == modifiers;
+        parsed = new ParsedShortcut(configuredKey, configuredModifiers);
+        return true;
+    }
+
+    public static bool Matches(Key key, KeyModifiers modifiers, string? shortcut)
+    {
+        return TryParse(shortcut, out var parsed) && Matches(parsed, key, modifiers);
+    }
+
+    public static bool Matches(ParsedShortcut shortcut, Key key, KeyModifiers modifiers)
+    {
+        return shortcut.Key != Key.None &&
+               shortcut.Key == key &&
+               shortcut.Modifiers == modifiers;
     }
 }

@@ -83,6 +83,12 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
 
     public void Dispose()
     {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        Stop();
         IsDisposed = true;
     }
 }

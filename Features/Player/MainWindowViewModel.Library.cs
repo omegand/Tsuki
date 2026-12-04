@@ -67,7 +67,6 @@ internal sealed partial class MainWindowViewModel
             : (visibleIndex + offset + VisibleTracks.Count) % VisibleTracks.Count;
 
         var nextTrack = VisibleTracks[nextVisibleIndex];
-        _currentTrackIndex = _tracks.IndexOf(nextTrack);
         SelectedTrack = nextTrack;
         await StartTrackAsync(_currentTrackIndex).ConfigureAwait(true);
     }

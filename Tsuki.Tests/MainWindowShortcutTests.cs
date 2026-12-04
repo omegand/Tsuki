@@ -30,6 +30,18 @@ public sealed class MainWindowShortcutTests
     }
 
     [TestMethod]
+    public void ParsedShortcut_ParsesValidValuesAndRejectsInvalidOnes()
+    {
+        Assert.IsTrue(PlayerShortcut.TryParse("Ctrl+Alt+Shift+Meta+P", out var parsed));
+        Assert.AreEqual(Key.P, parsed.Key);
+        Assert.AreEqual(
+            KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift | KeyModifiers.Meta,
+            parsed.Modifiers);
+        Assert.IsFalse(PlayerShortcut.TryParse(" ", out _));
+        Assert.IsFalse(PlayerShortcut.TryParse("Ctrl+", out _));
+    }
+
+    [TestMethod]
     public void DefaultShortcuts_AreCentralizedAndMatchDocumentedDefaults()
     {
         var defaults = ShortcutSettings.Default;
@@ -64,6 +76,55 @@ public sealed class MainWindowShortcutTests
 
         Assert.AreEqual("Load a folder with supported music files first", viewModel.PlaybackStatus, StringComparer.Ordinal);
         Assert.AreEqual(1, hotkeys.StartCount);
+    }
+
+    [TestMethod]
+    public void GlobalHotkeyDispatch_IgnoresUnrelatedKeysBeforePostingToDispatcher()
+    {
+        var player = new StubAudioPlayer();
+        using var playerScope = player;
+        var dispatcher = new QueuedDispatcher();
+        var hotkeys = new StubGlobalHotkeyService();
+        using var hotkeyScope = hotkeys;
+        using var viewModel = new MainWindowViewModel(
+            new StubMusicLibrary([]),
+            player,
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeys);
+        viewModel.StartGlobalHotkeys(new IntPtr(100));
+
+        hotkeys.Raise(Key.Q, KeyModifiers.None, new IntPtr(200));
+
+        Assert.IsFalse(dispatcher.WaitAndRunPending(TimeSpan.FromMilliseconds(10)));
+
+        hotkeys.Raise(Key.P, KeyModifiers.Control, new IntPtr(200));
+
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
+    }
+
+    [TestMethod]
+    public void GlobalHotkeyDispatch_UsesUpdatedShortcutCache()
+    {
+        var player = new StubAudioPlayer();
+        using var playerScope = player;
+        var dispatcher = new QueuedDispatcher();
+        var hotkeys = new StubGlobalHotkeyService();
+        using var hotkeyScope = hotkeys;
+        using var viewModel = new MainWindowViewModel(
+            new StubMusicLibrary([]),
+            player,
+            dispatcher,
+            new NullSettingsStore(),
+            hotkeys);
+        viewModel.StartGlobalHotkeys(new IntPtr(100));
+
+        viewModel.PlayPauseShortcut = "Alt+X";
+        hotkeys.Raise(Key.P, KeyModifiers.Control, new IntPtr(200));
+        Assert.IsFalse(dispatcher.WaitAndRunPending(TimeSpan.FromMilliseconds(10)));
+
+        hotkeys.Raise(Key.X, KeyModifiers.Alt, new IntPtr(200));
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
     }
 
     [TestMethod]
