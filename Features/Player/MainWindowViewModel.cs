@@ -26,6 +26,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private readonly IMainThreadDispatcher _mainThreadDispatcher;
     private readonly ISettingsStore _settingsStore;
     private readonly IGlobalHotkeyService _globalHotkeyService;
+    private readonly ITrackDurationCache? _durationCache;
+    private readonly ITrackDurationResolver? _durationResolver;
+    private CancellationTokenSource? _durationResolutionCts;
 
     [SuppressMessage(
         "Reliability",
@@ -40,6 +43,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private int _currentTrackIndex = -1;
     private int _loadedTrackIndex = -1;
     private int _playRequestVersion;
+    private int _folderLoadVersion;
     private int _disposed;
     private bool _isUpdatingPosition;
     private bool _isUserSeeking;
@@ -109,13 +113,17 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         IAudioPlayerService musicPlayer,
         IMainThreadDispatcher mainThreadDispatcher,
         ISettingsStore settingsStore,
-        IGlobalHotkeyService globalHotkeyService)
+        IGlobalHotkeyService globalHotkeyService,
+        ITrackDurationCache? durationCache = null,
+        ITrackDurationResolver? durationResolver = null)
     {
         _musicLibrary = musicLibrary;
         _musicPlayer = musicPlayer;
         _mainThreadDispatcher = mainThreadDispatcher;
         _settingsStore = settingsStore;
         _globalHotkeyService = globalHotkeyService;
+        _durationCache = durationCache;
+        _durationResolver = durationResolver;
         _searchDebouncer = new SearchDebouncer(
             mainThreadDispatcher,
             TimeSpan.FromMilliseconds(120));
@@ -132,15 +140,36 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     public async Task<bool> LoadFolderAsync(string folderPath)
     {
+        var folderLoadVersion = Interlocked.Increment(ref _folderLoadVersion);
+        CancelDurationResolution();
         CancelPendingSeek();
         FolderStatus = "Scanning folder...";
 
         try
         {
             var files = await _musicLibrary.ScanAsync(folderPath).ConfigureAwait(true);
+            if (folderLoadVersion != Volatile.Read(ref _folderLoadVersion)) return false;
+            if (_durationCache is not null)
+            {
+                try
+                {
+                    var unresolvedPaths = files.Where(track => track.Duration is null).Select(track => track.FilePath).ToArray();
+                    if (unresolvedPaths.Length > 0)
+                    {
+                    var cached = await _durationCache.GetDurationsAsync(unresolvedPaths).ConfigureAwait(true);
+                    foreach (var track in files)
+                        if (track.Duration is null && cached.TryGetValue(track.FilePath, out var duration) && TrackDurationValidator.IsPlausible(track.FilePath, duration)) track.Duration = duration;
+                    }
+                }
+                catch (Microsoft.Data.Sqlite.SqliteException)
+                {
+                    // Duration persistence is optional; the folder scan can still be displayed.
+                }
+            }
+            if (folderLoadVersion != Volatile.Read(ref _folderLoadVersion)) return false;
 
             _ = Interlocked.Increment(ref _playRequestVersion);
-            await _playbackSemaphore.WaitAsync().ConfigureAwait(true);
+            await _playbackSemaphore.WaitAsync(CancellationToken.None).ConfigureAwait(true);
             try
             {
                 _musicPlayer.Stop();
@@ -159,6 +188,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
                     ? "No supported music files found"
                     : "Select a track, then press Play";
                 IsPlaying = false;
+                StartDurationResolution(files, folderLoadVersion);
             }
             finally
             {

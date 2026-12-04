@@ -83,12 +83,16 @@
                             <Border MinHeight="44" Padding="12,6"
                                     Classes="track-row rounded-sm"
                                     Classes.active="{Binding IsPlaying}">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="1">
+                                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="1" ColumnSpacing="12">
                                     <TextBlock Text="{Binding DisplayName}"
                                                Classes="text-sm text-primary track-title"
                                                Classes.active="{Binding IsPlaying}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding DurationText}"
+                                               Classes="text-xs text-muted tnum"
+                                               IsVisible="{Binding HasDuration}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Row="1" Text="{Binding Artist}"
                                                Classes="text-xs text-muted"
                                                IsVisible="{Binding HasArtist}"

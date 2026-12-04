@@ -16,7 +16,7 @@ internal sealed partial class MainWindowViewModel
             return;
         }
 
-        if (_playbackSemaphore.Wait(0))
+        if (_playbackSemaphore.Wait(0, CancellationToken.None))
         {
             try
             {
@@ -60,6 +60,7 @@ internal sealed partial class MainWindowViewModel
 
         _ = Interlocked.Increment(ref _playRequestVersion);
         _searchDebouncer.Dispose();
+        CancelDurationResolution();
         CancelPendingSeek();
         _seekDebouncer.Dispose();
         _globalHotkeyService.KeyPressed -= GlobalHotkeyService_KeyPressed;
@@ -70,9 +71,17 @@ internal sealed partial class MainWindowViewModel
         return true;
     }
 
+    private void CancelDurationResolution()
+    {
+        var source = Interlocked.Exchange(ref _durationResolutionCts, null);
+        if (source is null) return;
+        source.Cancel();
+        source.Dispose();
+    }
+
     private async Task DisposeMusicPlayerAsync()
     {
-        await _playbackSemaphore.WaitAsync().ConfigureAwait(false);
+        await _playbackSemaphore.WaitAsync(CancellationToken.None).ConfigureAwait(false);
         try
         {
             _musicPlayer.Dispose();

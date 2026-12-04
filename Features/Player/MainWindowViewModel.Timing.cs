@@ -1,5 +1,7 @@
 using System;
-using System.Globalization;
+
+using Tsuki.Common.Formatting;
+
 
 namespace Tsuki.Features.Player;
 
@@ -13,7 +15,7 @@ internal sealed partial class MainWindowViewModel
         }
 
         var position = TimeSpan.FromSeconds(Math.Clamp(value, 0, _durationSeconds));
-        PositionText = FormatTime(position);
+        PositionText = TimeFormatter.Format(position);
         if (_isUserSeeking)
         {
             return;
@@ -77,9 +79,9 @@ internal sealed partial class MainWindowViewModel
             var duration = _musicPlayer.Duration;
             _isUpdatingPosition = true;
             DurationSeconds = duration.TotalSeconds;
-            DurationText = FormatTime(duration);
+            DurationText = TimeFormatter.Format(duration);
             PositionSeconds = position.TotalSeconds;
-            PositionText = FormatTime(position);
+            PositionText = TimeFormatter.Format(position);
             _isUpdatingPosition = false;
         });
     }
@@ -94,11 +96,4 @@ internal sealed partial class MainWindowViewModel
         _isUpdatingPosition = false;
     }
 
-    private static string FormatTime(TimeSpan time)
-    {
-        var safeTime = time < TimeSpan.Zero ? TimeSpan.Zero : time;
-        return safeTime.TotalHours >= 1
-            ? string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}", (int)safeTime.TotalHours, safeTime.Minutes, safeTime.Seconds)
-            : string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}", (int)safeTime.TotalMinutes, safeTime.Seconds);
-    }
 }

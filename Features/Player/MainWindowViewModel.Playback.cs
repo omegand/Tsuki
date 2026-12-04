@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Tsuki.Core.Audio;
 using Tsuki.Core.Library;
 
 namespace Tsuki.Features.Player;
@@ -19,7 +20,7 @@ internal sealed partial class MainWindowViewModel
         NowPlayingTrack = track;
         PlaybackStatus = FormatPlaybackStatus("Loading", track.Name);
 
-        await _playbackSemaphore.WaitAsync().ConfigureAwait(true);
+        await _playbackSemaphore.WaitAsync(CancellationToken.None).ConfigureAwait(true);
         try
         {
             if (requestVersion != Volatile.Read(ref _playRequestVersion))
@@ -27,7 +28,7 @@ internal sealed partial class MainWindowViewModel
                 return;
             }
 
-            var started = await Task.Run(() => _musicPlayer.Play(track.FilePath)).ConfigureAwait(true);
+            var started = await Task.Run(() => _musicPlayer.Play(track.FilePath, track.Duration), CancellationToken.None).ConfigureAwait(true);
             if (requestVersion != Volatile.Read(ref _playRequestVersion))
             {
                 return;
@@ -45,6 +46,7 @@ internal sealed partial class MainWindowViewModel
 
             _loadedTrackIndex = index;
             SetPlayingTrack(track);
+            UpdateTrackDurationAfterPlayback(track);
             IsPlaying = true;
             PlaybackStatus = FormatPlaybackStatus("Playing", track.Name);
         }
@@ -69,6 +71,30 @@ internal sealed partial class MainWindowViewModel
         {
             _ = _playbackSemaphore.Release();
         }
+    }
+
+    private void UpdateTrackDurationAfterPlayback(MusicTrack track)
+    {
+        if (TrackDurationValidator.IsPlausible(track.FilePath, _musicPlayer.Duration)
+            && track.Duration != _musicPlayer.Duration)
+        {
+            track.Duration = _musicPlayer.Duration;
+            _ = CacheTrackDurationAsync(track, _musicPlayer.Duration);
+        }
+    }
+
+    private async Task CacheTrackDurationAsync(MusicTrack track, TimeSpan duration)
+    {
+        if (_durationCache is null) return;
+        try
+        {
+            var info = new FileInfo(track.FilePath);
+            if (info.Exists)
+                await _durationCache.SetDurationAsync(track.FilePath, info.Length, info.LastWriteTimeUtc.Ticks, duration).ConfigureAwait(false);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        catch (Microsoft.Data.Sqlite.SqliteException) { }
     }
 
     private static string GetPlaybackBadge(string status)
