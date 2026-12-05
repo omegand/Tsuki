@@ -39,7 +39,8 @@ internal sealed class MusicPlayer : IAudioPlayerService
         set
         {
             field = value;
-            _player?.Volume = value;
+            if (_player is { } player)
+                player.Volume = value * GetPanGainCompensation(player.Format.Channels);
         }
     } = 1f;
     public TimeSpan Position => TimeSpan.FromSeconds(_player?.Time ?? 0f);
@@ -76,7 +77,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
                 var player = new SoundPlayer(_engine, playbackFormat, provider);
                 try
                 {
-                    player.Volume = Volume;
+                    player.Volume = Volume * GetPanGainCompensation(player.Format.Channels);
                     if (Duration <= TimeSpan.Zero && double.IsFinite(player.Duration) && player.Duration > 0)
                     {
                         var playerDuration = TimeSpan.FromSeconds(player.Duration);
@@ -186,6 +187,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         }
 
         _device ??= _engine.InitializePlaybackDevice(deviceInfo: null, format: playbackFormat);
+        _device.MasterMixer.Volume = GetPanGainCompensation(playbackFormat.Channels);
         return _device;
     }
 
@@ -335,6 +337,10 @@ internal sealed class MusicPlayer : IAudioPlayerService
             return;
 
         PositionChanged?.Invoke(this, Position);
+    }
+    private static float GetPanGainCompensation(int channels)
+    {
+        return channels == 1 ? 1f : MathF.Sqrt(2f);
     }
 
     public void Dispose()

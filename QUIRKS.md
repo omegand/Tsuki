@@ -35,3 +35,9 @@ SoundFlow may return no metadata duration for WebM/Opus files, and `FFmpegDecode
 Probe with `FFmpegCodecFactory.TryCreateDecoder` (the format-specific `CreateDecoder` may return `null` for WebM). Treat decoder length as a hint: validate it against file size, then count decoded float samples when it is invalid. Duration from decoded samples is `(sampleCount / channels) / sampleRate`.
 
 Before creating `SoundPlayer`, write the resolved duration back to `ChunkedDataProvider.FormatInfo.Duration`. That updates the provider's sample length so playback time and seeking use the same duration shown by the UI. See [TrackDurationResolver.cs](./Core/Audio/TrackDurationResolver.cs), [TrackDurationValidator.cs](./Core/Audio/TrackDurationValidator.cs), and [MusicPlayer.cs](./Core/Audio/MusicPlayer.cs).
+
+## SoundFlow center-pan attenuation
+
+Every `SoundComponent` applies a constant-power pan law (`MathF.Sqrt(0.5f)`, -3 dB) to stereo and multi-channel audio at default center pan (`0.5f`). Because playback passes through both `SoundPlayer` and `AudioPlaybackDevice.MasterMixer`, uncompensated output sits at `0.5` (-6 dB).
+
+Compensate both stages by `MathF.Sqrt(2f)` when `channels > 1`, and leave mono (`channels == 1`) at `1f` since `SoundComponent` skips pan attenuation for mono. At `Volume == 1f`, this also hits `ApplyStereoVolume`'s unity fast path. See [MusicPlayer.cs](./Core/Audio/MusicPlayer.cs).
