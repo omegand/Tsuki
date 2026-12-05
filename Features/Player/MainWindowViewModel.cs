@@ -313,7 +313,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     }
 
     [RelayCommand]
-    private void ClearSearch() => SearchText = string.Empty;
+    private void ClearSearch()
+    {
+        SearchText = string.Empty;
+    }
 
     partial void OnVolumeChanged(double value) => ApplyAudioVolume();
 
@@ -328,7 +331,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     private void ApplyAudioVolume()
     {
-        _musicPlayer.Volume = IsMuted ? 0f : (float)Math.Clamp(Volume / 100d, 0d, 1d);
+        _musicPlayer.Volume = IsMuted ? 0f : VolumeCurve.ToLinearGain(Volume / 100d);
     }
-
 }
