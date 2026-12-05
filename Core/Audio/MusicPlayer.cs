@@ -19,7 +19,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
     private readonly MiniAudioEngine _engine;
     private readonly ITrackDurationResolver _durationResolver;
     private readonly Timer _positionTimer;
-    private readonly Lock _stateLock = new();
+    private readonly object _stateLock = new();
     private readonly Lock _timerLock = new();
     private AudioPlaybackDevice? _device;
     private SoundPlayer? _player;
@@ -57,6 +57,10 @@ internal sealed class MusicPlayer : IAudioPlayerService
             period: Timeout.InfiniteTimeSpan);
     }
 
+    [SuppressMessage(
+        "Reliability",
+        "CA2000:Dispose objects before losing scope",
+        Justification = "StartPlayer takes ownership on success; the nested catch disposes the player if startup fails.")]
     public bool Play(string filePath, TimeSpan? knownDuration = null)
     {
         lock (_stateLock)
@@ -154,7 +158,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
             && TrackDurationValidator.IsPlausible(filePath, cachedDuration))
         {
             duration = cachedDuration;
-            if (formatInfo is not null) formatInfo.Duration = duration;
+            formatInfo?.Duration = duration;
         }
         if (!TrackDurationValidator.IsPlausible(filePath, duration))
         {
@@ -166,9 +170,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
             finally { Monitor.Enter(_stateLock); }
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
             if (formatInfo is not null && TrackDurationValidator.IsPlausible(filePath, duration))
-            {
                 formatInfo.Duration = duration;
-            }
         }
 
         Duration = TrackDurationValidator.IsPlausible(filePath, duration) ? duration : TimeSpan.Zero;
@@ -202,14 +204,10 @@ internal sealed class MusicPlayer : IAudioPlayerService
         catch
         {
             if (device.IsRunning)
-            {
                 device.Stop();
-            }
 
             if (componentAdded)
-            {
                 device.MasterMixer.RemoveComponent(player);
-            }
 
             player.PlaybackEnded -= HandlePlaybackEnded;
             _player = null;
@@ -222,9 +220,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_stateLock)
         {
             if (Volatile.Read(ref _disposed) != 0)
-            {
                 return;
-            }
 
             _player?.Pause();
             StopPositionUpdates();
@@ -236,9 +232,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_stateLock)
         {
             if (Volatile.Read(ref _disposed) != 0)
-            {
                 return;
-            }
 
             _player?.Play();
             StartPositionUpdates();
@@ -252,9 +246,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_stateLock)
         {
             if (Volatile.Read(ref _disposed) != 0 || _player is null)
-            {
                 return;
-            }
 
             _ = _player.Seek(time: position, seekOrigin: SeekOrigin.Begin);
         }
@@ -267,9 +259,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_stateLock)
         {
             if (Volatile.Read(ref _disposed) != 0)
-            {
                 return;
-            }
 
             StopCore();
         }
@@ -281,9 +271,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         _playbackEnded = false;
 
         if (_device?.IsRunning == true)
-        {
             _device.Stop();
-        }
 
         DisposePlaybackResources();
     }
@@ -307,9 +295,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
     private void HandlePlaybackEnded(object? sender, EventArgs e)
     {
         if (Volatile.Read(ref _disposed) != 0 || _playbackEnded)
-        {
             return;
-        }
 
         _playbackEnded = true;
         StopPositionUpdates();
@@ -319,16 +305,12 @@ internal sealed class MusicPlayer : IAudioPlayerService
     private void StartPositionUpdates()
     {
         if (Volatile.Read(ref _disposed) != 0 || !IsPlaying || _playbackEnded)
-        {
             return;
-        }
 
         lock (_timerLock)
         {
             if (Volatile.Read(ref _disposed) != 0)
-            {
                 return;
-            }
 
             _ = _positionTimer.Change(
                 TimeSpan.FromMilliseconds(250),
@@ -341,9 +323,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_timerLock)
         {
             if (Volatile.Read(ref _disposed) != 0)
-            {
                 return;
-            }
 
             _ = _positionTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         }
@@ -352,9 +332,7 @@ internal sealed class MusicPlayer : IAudioPlayerService
     private void UpdatePosition(object? state)
     {
         if (Volatile.Read(ref _disposed) != 0 || !IsPlaying || _playbackEnded)
-        {
             return;
-        }
 
         PositionChanged?.Invoke(this, Position);
     }
@@ -364,16 +342,12 @@ internal sealed class MusicPlayer : IAudioPlayerService
         lock (_stateLock)
         {
             if (Interlocked.Exchange(ref _disposed, 1) != 0)
-            {
                 return;
-            }
 
             StopCore();
 
             lock (_timerLock)
-            {
                 _positionTimer.Dispose();
-            }
 
             _device?.Dispose();
             _device = null;

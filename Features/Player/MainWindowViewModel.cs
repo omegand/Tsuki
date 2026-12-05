@@ -28,6 +28,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private readonly IGlobalHotkeyService _globalHotkeyService;
     private readonly ITrackDurationCache? _durationCache;
     private readonly ITrackDurationResolver? _durationResolver;
+    [SuppressMessage(
+        "Reliability",
+        "CA2213:Disposable fields should be disposed",
+        Justification = "CancelDurationResolution atomically cancels and disposes this source during folder replacement and shutdown.")]
     private CancellationTokenSource? _durationResolutionCts;
 
     [SuppressMessage(
@@ -149,23 +153,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         {
             var files = await _musicLibrary.ScanAsync(folderPath).ConfigureAwait(true);
             if (folderLoadVersion != Volatile.Read(ref _folderLoadVersion)) return false;
-            if (_durationCache is not null)
-            {
-                try
-                {
-                    var unresolvedPaths = files.Where(track => track.Duration is null).Select(track => track.FilePath).ToArray();
-                    if (unresolvedPaths.Length > 0)
-                    {
-                    var cached = await _durationCache.GetDurationsAsync(unresolvedPaths).ConfigureAwait(true);
-                    foreach (var track in files)
-                        if (track.Duration is null && cached.TryGetValue(track.FilePath, out var duration) && TrackDurationValidator.IsPlausible(track.FilePath, duration)) track.Duration = duration;
-                    }
-                }
-                catch (Microsoft.Data.Sqlite.SqliteException)
-                {
-                    // Duration persistence is optional; the folder scan can still be displayed.
-                }
-            }
+            await LoadCachedDurationsAsync(files).ConfigureAwait(true);
             if (folderLoadVersion != Volatile.Read(ref _folderLoadVersion)) return false;
 
             _ = Interlocked.Increment(ref _playRequestVersion);
@@ -205,19 +193,45 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         }
     }
 
+    private async Task LoadCachedDurationsAsync(MusicTrack[] files)
+    {
+        if (_durationCache is null)
+            return;
+
+        try
+        {
+            var unresolvedPaths = files.Where(track => track.Duration is null)
+                .Select(track => track.FilePath)
+                .ToArray();
+            if (unresolvedPaths.Length == 0)
+                return;
+
+            var cached = await _durationCache.GetDurationsAsync(unresolvedPaths).ConfigureAwait(true);
+            foreach (var track in files)
+            {
+                if (track.Duration is null
+                    && cached.TryGetValue(track.FilePath, out var duration)
+                    && TrackDurationValidator.IsPlausible(track.FilePath, duration))
+                {
+                    track.Duration = duration;
+                }
+            }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException)
+        {
+            // Duration persistence is optional; the folder scan can still be displayed.
+        }
+    }
+
     public void RestoreSelectedTrack(string? trackPath)
     {
         if (string.IsNullOrWhiteSpace(trackPath))
-        {
             return;
-        }
 
         var track = _tracks.FirstOrDefault(item =>
             string.Equals(item.FilePath, trackPath, StringComparison.OrdinalIgnoreCase));
         if (track is not null)
-        {
             SelectedTrack = track;
-        }
     }
 
     [RelayCommand]
@@ -236,9 +250,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private async Task TogglePlay()
     {
         if (_currentTrackIndex < 0 && Tracks.Count > 0)
-        {
             SelectedTrack = Tracks[0];
-        }
 
         if (_currentTrackIndex < 0)
         {
@@ -247,26 +259,18 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         }
 
         if (_musicPlayer.IsPlaying && _loadedTrackIndex == _currentTrackIndex)
-        {
             PausePlayback();
-        }
         else if (_musicPlayer.IsPaused && _loadedTrackIndex == _currentTrackIndex)
-        {
             ResumePlayback();
-        }
         else
-        {
             await StartTrackAsync(_currentTrackIndex).ConfigureAwait(true);
-        }
     }
 
     [RelayCommand]
     private async Task ToggleTrack(MusicTrack? track)
     {
         if (track is null)
-        {
             return;
-        }
 
         SelectedTrack = track;
         await TogglePlay().ConfigureAwait(true);
