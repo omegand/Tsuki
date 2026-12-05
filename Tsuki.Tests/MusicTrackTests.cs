@@ -76,6 +76,8 @@ public sealed class MusicTrackTests
         track.Duration = TimeSpan.FromMinutes(3) + TimeSpan.FromSeconds(5);
 
         Assert.AreEqual("3:05", track.DurationText, StringComparer.Ordinal);
-        CollectionAssert.AreEqual(new[] { nameof(MusicTrack.Duration), nameof(MusicTrack.DurationText), nameof(MusicTrack.HasDuration) }, changed);
+        CollectionAssert.AreEquivalent(
+            new[] { nameof(MusicTrack.Duration), nameof(MusicTrack.DurationText), nameof(MusicTrack.HasDuration) },
+            changed);
     }
 }

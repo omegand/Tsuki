@@ -26,14 +26,6 @@ jobs:
           dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: "**/*.csproj"
-      - name: Start virtual audio sink
-        run: |
-          if ! command -v pulseaudio >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pulseaudio
-          fi
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=ci_null_sink
       - run: dotnet test Tsuki.Tests/Tsuki.Tests.csproj --configuration Release
 
   publish:

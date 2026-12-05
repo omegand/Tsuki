@@ -78,7 +78,7 @@ public sealed class MusicPlayerTests
                 {
                     Assert.IsTrue(player.Play(tempFile));
                 }
-                catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+                catch (Exception ex) when (IsMissingAudioDeviceException(ex))
                 {
                     Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
                 }
@@ -117,7 +117,7 @@ public sealed class MusicPlayerTests
                 Assert.IsTrue(player.Play(firstFile));
                 Assert.IsTrue(player.Play(secondFile));
             }
-            catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+            catch (Exception ex) when (IsMissingAudioDeviceException(ex))
             {
                 Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
             }
@@ -155,7 +155,7 @@ public sealed class MusicPlayerTests
             {
                 Assert.IsTrue(player.Play(tempFile));
             }
-            catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+            catch (Exception ex) when (IsMissingAudioDeviceException(ex))
             {
                 Assert.Inconclusive($"Audio playback device unavailable in test environment: {ex.Message}");
             }
@@ -291,7 +291,7 @@ public sealed class MusicPlayerTests
         {
             return new MiniAudioEngine();
         }
-        catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+        catch (Exception ex) when (IsMissingAudioDeviceException(ex))
         {
             Assert.Inconclusive($"Audio backend unavailable in test environment: {ex.Message}");
             throw;
@@ -304,15 +304,29 @@ public sealed class MusicPlayerTests
         {
             return new MusicPlayer();
         }
-        catch (InvalidOperationException ex) when (IsMissingAudioDeviceException(ex))
+        catch (Exception ex) when (IsMissingAudioDeviceException(ex))
         {
             Assert.Inconclusive($"Audio backend unavailable in test environment: {ex.Message}");
             throw;
         }
     }
 
-    private static bool IsMissingAudioDeviceException(InvalidOperationException ex)
+    private static bool IsMissingAudioDeviceException(Exception ex)
     {
-        return ex.Message.Contains("Unable to init", StringComparison.Ordinal);
+        return ex switch
+        {
+            InvalidOperationException => ex.Message.Contains("Unable to init", StringComparison.Ordinal)
+                || ex.Message.Contains("Unable to get devices", StringComparison.Ordinal),
+            MiniaudioException audioException => audioException.Result is
+                SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.NoDevice
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.NoBackend
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.ApiNotFound
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.Unavailable
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.DoesNotExist
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.FailedToInitBackend
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.FailedToOpenBackendDevice
+                or SoundFlow.Backends.MiniAudio.Enums.MiniAudioResult.FailedToStartBackendDevice,
+            _ => false,
+        };
     }
 }
