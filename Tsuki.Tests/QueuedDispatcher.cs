@@ -21,14 +21,10 @@ internal sealed class QueuedDispatcher : IMainThreadDispatcher
         lock (_gate)
         {
             if (_actions.Count == 0)
-            {
                 _ = Monitor.Wait(_gate, timeout);
-            }
 
             if (_actions.Count == 0)
-            {
                 return false;
-            }
         }
 
         RunPending();
@@ -41,14 +37,10 @@ internal sealed class QueuedDispatcher : IMainThreadDispatcher
         {
             Action? action;
             lock (_gate)
-            {
                 action = _actions.TryDequeue(out var pending) ? pending : null;
-            }
 
             if (action is null)
-            {
                 return;
-            }
 
             action();
         }

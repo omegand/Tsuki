@@ -12,9 +12,7 @@ internal sealed partial class MainWindowViewModel
     public void Dispose()
     {
         if (!TryBeginDispose())
-        {
             return;
-        }
 
         if (_playbackSemaphore.Wait(0, CancellationToken.None))
         {
@@ -38,9 +36,7 @@ internal sealed partial class MainWindowViewModel
     public async ValueTask ShutdownAsync()
     {
         if (!TryBeginDispose())
-        {
             return;
-        }
 
         await DisposeMusicPlayerAsync().ConfigureAwait(false);
     }
@@ -54,9 +50,7 @@ internal sealed partial class MainWindowViewModel
     private bool TryBeginDispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
-        {
             return false;
-        }
 
         _ = Interlocked.Increment(ref _playRequestVersion);
         _searchDebouncer.Dispose();
@@ -73,8 +67,10 @@ internal sealed partial class MainWindowViewModel
 
     private void CancelDurationResolution()
     {
-        var source = Interlocked.Exchange(ref _durationResolutionCts, null);
-        if (source is null) return;
+        var source = Interlocked.Exchange(ref _durationResolutionCts, value: null);
+        if (source is null)
+            return;
+
         source.Cancel();
         source.Dispose();
     }

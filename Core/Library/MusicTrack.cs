@@ -47,16 +47,12 @@ internal sealed partial class MusicTrack : ObservableObject
         {
             var downloadId = displayName[(bracketStart + 2)..^1];
             if (IsDownloadId(downloadId))
-            {
                 displayName = displayName[..bracketStart];
-            }
         }
 
         var separatorIndex = displayName.IndexOf(" - ", StringComparison.Ordinal);
         if (separatorIndex < 0)
-        {
             return (string.Empty, displayName);
-        }
 
         return (
             displayName[..separatorIndex].Trim(),
@@ -75,16 +71,12 @@ internal sealed partial class MusicTrack : ObservableObject
     private static bool IsDownloadId(string value)
     {
         if (value.Length < 8)
-        {
             return false;
-        }
 
         foreach (var character in value)
         {
             if (!char.IsAsciiLetterOrDigit(character) && character is not '_' and not '-')
-            {
                 return false;
-            }
         }
 
         return true;

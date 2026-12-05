@@ -34,9 +34,7 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
     {
         _playedPaths.Add(filePath);
         if (PlayException is not null)
-        {
             throw PlayException;
-        }
 
         var result = PlayHandler?.Invoke(filePath) ?? PlayResult;
         IsPlaying = result;
@@ -84,9 +82,7 @@ internal sealed class StubAudioPlayer : IAudioPlayerService
     public void Dispose()
     {
         if (IsDisposed)
-        {
             return;
-        }
 
         Stop();
         IsDisposed = true;

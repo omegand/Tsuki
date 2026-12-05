@@ -42,9 +42,7 @@ internal sealed partial class LibraryView : UserControl
             }).ConfigureAwait(true);
 
             if (folders.Count > 0)
-            {
                 await ViewModel.ChooseFolderAsync(folders[0].Path.LocalPath).ConfigureAwait(true);
-            }
         }
         catch (Exception exception)
         {

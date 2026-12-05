@@ -229,9 +229,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
         var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
         await using var readerLifetime = reader.ConfigureAwait(false);
         while (await reader.ReadAsync().ConfigureAwait(false))
-        {
             values[reader.GetString(0)] = reader.GetString(1);
-        }
 
         return values;
     }
@@ -320,17 +318,13 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     private async Task EnsureInitializedAsync()
     {
         if (Volatile.Read(ref _isInitialized) != 0)
-        {
             return;
-        }
 
         await _initializationLock.WaitAsync().ConfigureAwait(false);
         try
         {
             if (Volatile.Read(ref _isInitialized) != 0)
-            {
                 return;
-            }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
 

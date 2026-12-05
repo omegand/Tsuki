@@ -12,15 +12,11 @@ internal sealed class BulkObservableCollection<T> : ObservableCollection<T>
     {
         ArgumentNullException.ThrowIfNull(items);
         if (HasSameItems(items))
-        {
             return;
-        }
 
         Items.Clear();
         foreach (var item in items)
-        {
             Items.Add(item);
-        }
 
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
         OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
@@ -30,17 +26,13 @@ internal sealed class BulkObservableCollection<T> : ObservableCollection<T>
     private bool HasSameItems(IReadOnlyList<T> items)
     {
         if (Items.Count != items.Count)
-        {
             return false;
-        }
 
         var comparer = EqualityComparer<T>.Default;
         for (var index = 0; index < Items.Count; index++)
         {
             if (!comparer.Equals(Items[index], items[index]))
-            {
                 return false;
-            }
         }
 
         return true;

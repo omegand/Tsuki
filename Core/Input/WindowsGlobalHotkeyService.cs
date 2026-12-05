@@ -39,9 +39,7 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
     public void Start()
     {
         if (!OperatingSystem.IsWindows() || _globalKeyboardHook != IntPtr.Zero)
-        {
             return;
-        }
 
         _globalKeyboardHook = SetWindowsHookEx(WhKeyboardLl, _globalKeyboardProc, IntPtr.Zero, 0);
     }
@@ -49,9 +47,7 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
     public void Stop()
     {
         if (_globalKeyboardHook == IntPtr.Zero)
-        {
             return;
-        }
 
         _ = UnhookWindowsHookEx(_globalKeyboardHook);
         _globalKeyboardHook = IntPtr.Zero;
@@ -63,9 +59,7 @@ internal sealed partial class WindowsGlobalHotkeyService : IGlobalHotkeyService
         {
             var key = WindowsVirtualKeyMapper.ToAvaloniaKey(Marshal.ReadInt32(lParam));
             if (key == Key.None)
-            {
                 return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
-            }
 
             var modifiers = GetCurrentKeyModifiers();
             var foregroundWindowHandle = GetForegroundWindow();

@@ -67,14 +67,10 @@ internal sealed partial class MainWindowViewModel
         try
         {
             if (snapshot.Volume is >= 0 and <= 100)
-            {
                 Volume = snapshot.Volume.Value;
-            }
 
             if (snapshot.IsMuted.HasValue)
-            {
                 IsMuted = snapshot.IsMuted.Value;
-            }
 
             var shortcuts = snapshot.ToShortcutSettings();
             PreviousShortcut = shortcuts.Previous;
@@ -96,9 +92,7 @@ internal sealed partial class MainWindowViewModel
     public async Task ChooseFolderAsync(string folderPath)
     {
         if (!await LoadFolderAsync(folderPath).ConfigureAwait(true))
-        {
             return;
-        }
 
         await SaveSettingAsync(
             () => _settingsStore.SetLastMusicFolderAsync(folderPath),

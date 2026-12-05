@@ -1,9 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Collections.Concurrent;
-using System.IO;
 
 using Microsoft.Data.Sqlite;
 
@@ -74,22 +74,18 @@ internal sealed partial class MainWindowViewModel
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         catch (SqliteException) { }
-        finally { _durationJobs.TryRemove(track, out _); }
+        finally { _ = _durationJobs.TryRemove(track, out _); }
     }
 
     private void ScheduleVisibleTracksRefresh()
     {
         if (Volatile.Read(ref _disposed) != 0)
-        {
             return;
-        }
 
         _searchDebouncer.Schedule(() =>
         {
             if (Volatile.Read(ref _disposed) == 0)
-            {
                 RefreshVisibleTracks();
-            }
         });
     }
 
@@ -105,9 +101,7 @@ internal sealed partial class MainWindowViewModel
         foreach (var track in _tracks)
         {
             if (MatchesSearch(track))
-            {
                 matches.Add(track);
-            }
         }
 
         VisibleTracks.ReplaceAll(matches);
@@ -123,9 +117,7 @@ internal sealed partial class MainWindowViewModel
     private async Task MoveTrackAsync(int offset)
     {
         if (VisibleTracks.Count == 0)
-        {
             return;
-        }
 
         var visibleIndex = _currentTrackIndex >= 0 && _currentTrackIndex < _tracks.Count
             ? VisibleTracks.IndexOf(_tracks[_currentTrackIndex])

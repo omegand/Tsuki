@@ -53,9 +53,7 @@ public sealed class MusicPlayerTests
         finally
         {
             if (File.Exists(tempFile))
-            {
                 File.Delete(tempFile);
-            }
         }
     }
 
@@ -99,9 +97,7 @@ public sealed class MusicPlayerTests
         finally
         {
             if (File.Exists(tempFile))
-            {
                 File.Delete(tempFile);
-            }
         }
     }
 
@@ -139,14 +135,10 @@ public sealed class MusicPlayerTests
         finally
         {
             if (File.Exists(firstFile))
-            {
                 File.Delete(firstFile);
-            }
 
             if (File.Exists(secondFile))
-            {
                 File.Delete(secondFile);
-            }
         }
     }
 
@@ -193,9 +185,7 @@ public sealed class MusicPlayerTests
         finally
         {
             if (File.Exists(tempFile))
-            {
                 File.Delete(tempFile);
-            }
         }
     }
 
@@ -228,17 +218,13 @@ public sealed class MusicPlayerTests
             .ToArray();
 
         foreach (var worker in workers)
-        {
             worker.Start();
-        }
 
         player.Dispose();
         stopWorkers.Set();
 
         foreach (var worker in workers)
-        {
             worker.Join();
-        }
 
         Assert.AreEqual(0, errors.Count);
     }
@@ -266,9 +252,7 @@ public sealed class MusicPlayerTests
 
         var silentSecond = new byte[bytesPerSecond];
         for (var i = 0; i < seconds; i++)
-        {
             writer.Write(silentSecond);
-        }
     }
 
     private static void WriteSineWav(string filePath, int sampleRate, int channels, int seconds)
@@ -297,9 +281,7 @@ public sealed class MusicPlayerTests
         {
             var sample = (short)(Math.Sin(2d * Math.PI * 440d * frame / sampleRate) * 16000d);
             for (var ch = 0; ch < channels; ch++)
-            {
                 writer.Write(sample);
-            }
         }
     }
 

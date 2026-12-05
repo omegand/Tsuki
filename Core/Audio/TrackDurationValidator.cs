@@ -10,14 +10,10 @@ internal static class TrackDurationValidator
     public static bool IsPlausible(string filePath, TimeSpan duration)
     {
         if (duration <= TimeSpan.Zero)
-        {
             return false;
-        }
 
         if (duration <= TimeSpan.FromHours(1))
-        {
             return true;
-        }
 
         try
         {

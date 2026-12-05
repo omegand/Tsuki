@@ -11,24 +11,16 @@ internal static class PlayerShortcut
     {
         var parts = new List<string>();
         if (modifiers.HasFlag(KeyModifiers.Control))
-        {
             parts.Add("Ctrl");
-        }
 
         if (modifiers.HasFlag(KeyModifiers.Alt))
-        {
             parts.Add("Alt");
-        }
 
         if (modifiers.HasFlag(KeyModifiers.Shift))
-        {
             parts.Add("Shift");
-        }
 
         if (modifiers.HasFlag(KeyModifiers.Meta))
-        {
             parts.Add("Meta");
-        }
 
         parts.Add(key.ToString());
         return string.Join('+', parts);
@@ -43,9 +35,7 @@ internal static class PlayerShortcut
     {
         parsed = default;
         if (string.IsNullOrWhiteSpace(shortcut))
-        {
             return false;
-        }
 
         var parts = shortcut.Split('+');
         if (!Enum.TryParse<Key>(value: parts[^1], ignoreCase: true, result: out var configuredKey) ||

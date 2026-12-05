@@ -64,14 +64,10 @@ internal sealed partial class MainWindowViewModel
     private void GlobalHotkeyService_KeyPressed(object? sender, GlobalHotkeyPressedEventArgs e)
     {
         if (_appWindowHandle is null || e.ForegroundWindowHandle == _appWindowHandle.Value)
-        {
             return;
-        }
 
         if (!IsConfiguredShortcut(e.Key, e.Modifiers))
-        {
             return;
-        }
 
         _mainThreadDispatcher.Post(() => ExecuteShortcut(e.Key, e.Modifiers));
     }

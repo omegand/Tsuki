@@ -14,8 +14,10 @@ namespace Tsuki.Core.Audio;
 
 internal sealed class TrackDurationResolver : ITrackDurationResolver
 {
-    public Task<TimeSpan?> ResolveAsync(string filePath, CancellationToken cancellationToken) =>
-        Task.Run(() => Resolve(filePath, cancellationToken), cancellationToken);
+    public Task<TimeSpan?> ResolveAsync(string filePath, CancellationToken cancellationToken)
+    {
+        return Task.Run(() => Resolve(filePath, cancellationToken), cancellationToken);
+    }
 
     private static TimeSpan? Resolve(string filePath, CancellationToken cancellationToken)
     {
@@ -28,9 +30,7 @@ internal sealed class TrackDurationResolver : ITrackDurationResolver
                 DurationAccuracy = DurationAccuracy.AccurateScan,
             });
             if (metadata.IsSuccess && metadata.Value?.Duration is { } duration && TrackDurationValidator.IsPlausible(filePath, duration))
-            {
                 return duration;
-            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

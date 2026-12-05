@@ -31,9 +31,7 @@ internal sealed class SearchDebouncer : IDisposable
     {
         var pending = Interlocked.Exchange(location1: ref _pending, value: null);
         if (pending is null)
-        {
             return;
-        }
 
         pending.Cancel();
         pending.Dispose();
@@ -48,9 +46,7 @@ internal sealed class SearchDebouncer : IDisposable
             _dispatcher.Post(() =>
             {
                 if (!cancellationToken.IsCancellationRequested)
-                {
                     action();
-                }
             });
         }
         catch (OperationCanceledException)

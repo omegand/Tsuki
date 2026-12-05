@@ -84,9 +84,7 @@ public sealed partial class MainWindowViewModelTests
             {
                 _ = firstPlayEntered.TrySetResult(true);
                 if (!releaseFirstPlay.Wait(TimeSpan.FromSeconds(5)))
-                {
                     throw new TimeoutException("Timed out waiting to release first playback.");
-                }
             }
 
             return true;
@@ -308,9 +306,7 @@ public sealed partial class MainWindowViewModelTests
         player.PlayHandler = path =>
         {
             if (string.Equals(path, tracks[1].FilePath, StringComparison.Ordinal))
-            {
                 _ = nextTrackStarted.TrySetResult(true);
-            }
 
             return true;
         };

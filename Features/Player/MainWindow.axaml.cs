@@ -50,9 +50,7 @@ internal sealed partial class MainWindow : Window
                     PixelSize.FromSize(new Size(Width, Height), RenderScaling));
                 IReadOnlyList<PixelRect> workingAreas = [.. Screens.All.Select(screen => screen.WorkingArea)];
                 if (WindowPlacement.IntersectsAnyWorkingArea(targetBounds, workingAreas))
-                {
                     Position = targetPosition;
-                }
             }
 
             _viewModel.StartGlobalHotkeys(TryGetPlatformHandle()?.Handle);

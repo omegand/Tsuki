@@ -24,9 +24,7 @@ internal sealed class SqliteTrackDurationCache : ITrackDurationCache
     {
         var result = new Dictionary<string, TimeSpan>(StringComparer.OrdinalIgnoreCase);
         if (filePaths.Count == 0)
-        {
             return result;
-        }
 
         var connection = await OpenAsync().ConfigureAwait(false);
         await using var connectionLifetime = connection.ConfigureAwait(false);
@@ -60,11 +58,11 @@ internal sealed class SqliteTrackDurationCache : ITrackDurationCache
         var command = connection.CreateCommand();
         await using var commandLifetime = command.ConfigureAwait(false);
         command.CommandText = "INSERT INTO track_durations(file_path,file_size,last_write_ticks,duration_ms) VALUES($path,$size,$ticks,$duration) ON CONFLICT(file_path) DO UPDATE SET file_size=excluded.file_size,last_write_ticks=excluded.last_write_ticks,duration_ms=excluded.duration_ms;";
-        command.Parameters.AddWithValue("$path", filePath);
-        command.Parameters.AddWithValue("$size", fileSize);
-        command.Parameters.AddWithValue("$ticks", lastWriteTicks);
-        command.Parameters.AddWithValue("$duration", (long)duration.TotalMilliseconds);
-        await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        _ = command.Parameters.AddWithValue("$path", filePath);
+        _ = command.Parameters.AddWithValue("$size", fileSize);
+        _ = command.Parameters.AddWithValue("$ticks", lastWriteTicks);
+        _ = command.Parameters.AddWithValue("$duration", (long)duration.TotalMilliseconds);
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
 
     private async Task<SqliteConnection> OpenAsync()
@@ -75,8 +73,7 @@ internal sealed class SqliteTrackDurationCache : ITrackDurationCache
         var command = connection.CreateCommand();
         await using var commandLifetime = command.ConfigureAwait(false);
         command.CommandText = "CREATE TABLE IF NOT EXISTS track_durations (file_path TEXT PRIMARY KEY, file_size INTEGER NOT NULL, last_write_ticks INTEGER NOT NULL, duration_ms INTEGER NOT NULL);";
-        await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
         return connection;
     }
 }
-

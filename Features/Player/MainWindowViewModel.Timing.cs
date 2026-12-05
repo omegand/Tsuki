@@ -42,17 +42,13 @@ internal sealed partial class MainWindowViewModel
     public void CommitSeek()
     {
         if (!_isUserSeeking)
-        {
             return;
-        }
 
         _isUserSeeking = false;
         _isSeekPending = false;
         _seekDebouncer.Cancel();
         if (DurationSeconds > 0)
-        {
             _musicPlayer.Seek(TimeSpan.FromSeconds(Math.Clamp(PositionSeconds, 0, DurationSeconds)));
-        }
     }
 
     private void CancelPendingSeek()
@@ -72,9 +68,7 @@ internal sealed partial class MainWindowViewModel
         _mainThreadDispatcher.Post(() =>
         {
             if (_isUserSeeking || _isSeekPending)
-            {
                 return;
-            }
 
             var duration = _musicPlayer.Duration;
             _isUpdatingPosition = true;

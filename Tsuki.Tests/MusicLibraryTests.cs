@@ -30,9 +30,7 @@ public sealed class MusicLibraryTests
         using var directory = new TemporaryDirectory();
         var extensions = new[] { ".opus", ".m4a", ".webm", ".mp3", ".flac", ".wav", ".mp4", ".aif", ".aiff" };
         foreach (var extension in extensions)
-        {
             _ = directory.CreateFile($"track{extension}");
-        }
 
         var tracks = await _library.ScanAsync(directory.Path).ConfigureAwait(false);
 

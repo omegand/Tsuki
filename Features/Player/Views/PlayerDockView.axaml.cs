@@ -22,9 +22,7 @@ internal sealed partial class PlayerDockView : UserControl
     private void SeekSlider_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (DataContext is MainWindowViewModel viewModel)
-        {
             viewModel.BeginSeek();
-        }
     }
 
     private void SeekSlider_PointerReleased(object? sender, PointerReleasedEventArgs e)

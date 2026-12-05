@@ -24,15 +24,11 @@ internal sealed partial class MainWindowViewModel
         try
         {
             if (requestVersion != Volatile.Read(ref _playRequestVersion))
-            {
                 return;
-            }
 
             var started = await Task.Run(() => _musicPlayer.Play(track.FilePath, track.Duration), CancellationToken.None).ConfigureAwait(true);
             if (requestVersion != Volatile.Read(ref _playRequestVersion))
-            {
                 return;
-            }
 
             if (!started)
             {
@@ -57,9 +53,7 @@ internal sealed partial class MainWindowViewModel
                                            or NotSupportedException)
         {
             if (requestVersion != Volatile.Read(ref _playRequestVersion))
-            {
                 return;
-            }
 
             _loadedTrackIndex = -1;
             ClearPlayingTrack();
@@ -156,9 +150,7 @@ internal sealed partial class MainWindowViewModel
         _mainThreadDispatcher.Post(() =>
         {
             if (_loadedTrackIndex == _currentTrackIndex)
-            {
                 _ = MoveTrackAsync(1);
-            }
         });
     }
 }

@@ -13,6 +13,8 @@ internal static class TimeFormatter
             : string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}", (int)safeTime.TotalMinutes, safeTime.Seconds);
     }
 
-    public static string FormatOptional(TimeSpan? time, string empty = "--:--") =>
-        time is { } value && value > TimeSpan.Zero ? Format(value) : empty;
+    public static string FormatOptional(TimeSpan? time, string empty = "--:--")
+    {
+        return time is { } value && value > TimeSpan.Zero ? Format(value) : empty;
+    }
 }
