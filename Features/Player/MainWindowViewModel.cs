@@ -112,6 +112,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     public string PlaybackBadge => GetPlaybackBadge(PlaybackStatus);
 
+    public bool HasSearchText => !string.IsNullOrEmpty(SearchText);
+
+    public bool HasStorageStatus => !string.IsNullOrEmpty(StorageStatus);
+
     public MainWindowViewModel(
         IMusicLibrary musicLibrary,
         IAudioPlayerService musicPlayer,
@@ -288,7 +292,13 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         }
     }
 
-    partial void OnSearchTextChanged(string value) => ScheduleVisibleTracksRefresh();
+    partial void OnSearchTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasSearchText));
+        ScheduleVisibleTracksRefresh();
+    }
+
+    partial void OnStorageStatusChanged(string value) => OnPropertyChanged(nameof(HasStorageStatus));
 
     partial void OnPlaybackStatusChanged(string value) =>
         OnPropertyChanged(nameof(PlaybackBadge));
@@ -301,6 +311,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     {
         IsMuted = !IsMuted;
     }
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = string.Empty;
 
     partial void OnVolumeChanged(double value) => ApplyAudioVolume();
 

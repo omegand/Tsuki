@@ -13,14 +13,22 @@
                                VerticalAlignment="Center" />
                     <Border Grid.Column="1" Classes="playing-badge"
                             Padding="8,3" MaxWidth="170">
-                        <TextBlock Text="{Binding PlaybackBadge}"
-                                   Classes="text-xs font-semibold"
-                                   Foreground="{DynamicResource Sakura}"
-                                   TextTrimming="CharacterEllipsis"
-                                   VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource Sakura}"
+                                     IsVisible="{Binding IsPlaying}" />
+                            <TextBlock Text="{Binding PlaybackBadge}"
+                                       Classes="text-xs font-semibold"
+                                       Foreground="{DynamicResource Sakura}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
                     </Border>
                 </Grid>
+                <TextBlock Text="{Binding NowPlayingTrack.Artist}" Classes="text-xs text-muted"
+                           IsVisible="{Binding NowPlayingTrack.HasArtist}"
+                           TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding StorageStatus}" Classes="text-xs text-muted"
+                           IsVisible="{Binding HasStorageStatus}"
                            TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -36,7 +44,7 @@
                            Classes="text-xs text-secondary tnum"
                            VerticalAlignment="Center" />
             </Grid>
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,*" ColumnSpacing="14">
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <Button Command="{Binding ToggleMuteCommand}" Classes="btn-icon cursor-hand p-1"
                             MinWidth="28" MinHeight="28"
@@ -69,17 +77,19 @@
                         <PathIcon Width="16" Height="16"
                                   Data="{DynamicResource IconPrevious}" />
                     </Button>
-                    <Button Command="{Binding TogglePlayCommand}"
-                            Classes="btn-icon btn-accent btn-play cursor-hand"
-                            ToolTip.Tip="Play or pause"
-                            AutomationProperties.Name="Play or pause">
-                        <Grid Width="18" Height="18">
-                            <PathIcon Data="{DynamicResource IconPlay}"
-                                      IsVisible="{Binding !IsPlaying}" />
-                            <PathIcon Data="{DynamicResource IconPause}"
-                                      IsVisible="{Binding IsPlaying}" />
-                        </Grid>
-                    </Button>
+                    <Border BoxShadow="0 0 18 0 #4DE8C994" CornerRadius="20">
+                        <Button Command="{Binding TogglePlayCommand}"
+                                Classes="btn-icon btn-accent btn-play cursor-hand"
+                                ToolTip.Tip="Play or pause"
+                                AutomationProperties.Name="Play or pause">
+                            <Grid Width="18" Height="18">
+                                <PathIcon Data="{DynamicResource IconPlay}"
+                                          IsVisible="{Binding !IsPlaying}" />
+                                <PathIcon Data="{DynamicResource IconPause}"
+                                          IsVisible="{Binding IsPlaying}" />
+                            </Grid>
+                        </Button>
+                    </Border>
                     <Button Command="{Binding NextCommand}"
                             Classes="btn-icon btn-transport-small cursor-hand"
                             ToolTip.Tip="Next track"

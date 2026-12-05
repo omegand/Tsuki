@@ -1,8 +1,4 @@
-0. Re-design the Visuals.
 1. Add shuffle button
 2. Add loop-currrent button
 3. Add "launch on startup" setting
 4. Add "clear" button to search bar
-5. Search bar visuals aren't good
-6. Track text inside of list row is not vertically centered.
-7. Show duration of track in the list somewhere.

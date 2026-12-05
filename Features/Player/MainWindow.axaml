@@ -8,19 +8,19 @@
         x:Class="Tsuki.Features.Player.MainWindow"
         x:DataType="local:MainWindowViewModel"
         Icon="/Assets/icon.png"
-        Title="Tsuki"
+        Title=""
         Width="720" Height="600" MinWidth="520" MinHeight="460"
         Classes="chrome"
         KeyDown="Window_KeyDown"
         PointerPressed="Window_PointerPressed">
-    <Grid Margin="16,40,16,16" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+    <Grid Margin="16,10,16,16" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10"
                     Margin="8,4,8,2" VerticalAlignment="Center">
             <PathIcon Width="24" Height="24" Data="{DynamicResource IconTsuki}"
                       Foreground="{DynamicResource MoonGold}" />
             <StackPanel Spacing="1">
                 <TextBlock Text="Tsuki" Classes="text-primary wordmark" />
-                <TextBlock Text="A small sky between us" Classes="text-xs text-secondary" />
+                <TextBlock Text="As syllable from sound" Classes="text-xs text-secondary" />
             </StackPanel>
         </StackPanel>
 

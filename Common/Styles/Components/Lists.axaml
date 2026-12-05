@@ -20,7 +20,7 @@
     <Style Selector="Border.track-row">
         <Setter Property="Background" Value="{DynamicResource TrackRowBase}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="3,0,0,0" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
         <Setter Property="Transitions">
             <Transitions>
@@ -35,18 +35,28 @@
     </Style>
     <Style Selector="ListBoxItem:selected Border.track-row">
         <Setter Property="Background" Value="{DynamicResource SelectedTrackWash}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
+        <Setter Property="BorderBrush" Value="#40B9B7ED" />
+    </Style>
+    <Style Selector="Border.track-row-accent">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.track-row.active Border.track-row-accent">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.track-row-accent">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Periwinkle}" />
     </Style>
     <Style Selector="Border.track-row.active">
         <Setter Property="Background" Value="{DynamicResource PlayingTrackWash}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MoonGold}" />
+        <Setter Property="BorderBrush" Value="#40E8C994" />
     </Style>
     <Style Selector="TextBlock.track-title.active">
         <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
     </Style>
     <Style Selector="ListBoxItem:selected Border.track-row.active">
         <Setter Property="Background" Value="{DynamicResource PlayingTrackWash}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource IceCyan}" />
+        <Setter Property="BorderBrush" Value="#40B9B7ED" />
     </Style>
     <Style Selector="ScrollBar:vertical">
         <Setter Property="Width" Value="8" />

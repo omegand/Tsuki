@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style Selector="Border.library-panel">
         <Setter Property="Background" Value="{DynamicResource LibraryMoonlight}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIceBright}" />
@@ -8,6 +8,7 @@
         <Setter Property="Background" Value="{DynamicResource PlayerDockSurface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PlayerDockHighlight}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="BoxShadow" Value="0 10 28 0 #70050512" />
     </Style>
     <Style Selector="Border.playing-badge">
         <Setter Property="Background" Value="{DynamicResource PlayingBadgeSurface}" />
@@ -16,23 +17,55 @@
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
     </Style>
     <Style Selector="TextBox.search-input">
+        <Style.Resources>
+            <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+            <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+            <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+        </Style.Resources>
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Periwinkle}" />
     </Style>
-    <Style Selector="TextBox.search-input:focus">
-        <Setter Property="Background" Value="{DynamicResource SearchFocusSurface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-    </Style>
-    <Style Selector="TextBox.shortcut-keycap">
+
+    <Style Selector="TextBox.search-input /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    </Style>
+
+    <Style Selector="TextBox.search-input:pointerover /template/ Border#PART_BorderElement,
+                     TextBox.search-input:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.search-container">
+        <Setter Property="Background" Value="#280E0D1D" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.search-container:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
+    </Style>
+    <Style Selector="TextBox.shortcut-keycap">
+        <Setter Property="Background" Value="#1AFFFFFF" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1,1,1,2" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
@@ -42,7 +75,7 @@
     <Style Selector="TextBox.shortcut-keycap:focus">
         <Setter Property="Foreground" Value="{DynamicResource Periwinkle}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Periwinkle}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderThickness" Value="1,1,1,2" />
     </Style>
     <Style Selector="Border.border-ice">
         <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
