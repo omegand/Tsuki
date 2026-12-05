@@ -98,7 +98,10 @@ internal sealed partial class MainWindowViewModel
             var value when value.StartsWith("Playing:", StringComparison.Ordinal) => "Playing",
             var value when value.StartsWith("Paused:", StringComparison.Ordinal) => "Paused",
             var value when value.StartsWith("Loading:", StringComparison.Ordinal) => "Loading",
-            _ => status,
+            var value when value.StartsWith("Could not", StringComparison.Ordinal) => "Error",
+            "No supported music files found" => "Empty",
+            "Choose a folder to load music" or "Load a folder with supported music files first" => "No folder",
+            _ => "Ready",
         };
     }
 
