@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 
+using Tsuki.Core.Audio;
 using Tsuki.Core.Library;
 using Tsuki.Features.Player;
-
 namespace Tsuki.Tests;
 
 public sealed partial class MainWindowViewModelTests
@@ -21,7 +21,7 @@ public sealed partial class MainWindowViewModelTests
         Assert.AreSame(tracks[0], viewModel.SelectedTrack);
         await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         Assert.AreSame(tracks[1], viewModel.SelectedTrack);
-        Assert.AreEqual(3, player.PlayedPaths.Count);
+        Assert.HasCount(3, player.PlayedPaths);
     }
 
     [TestMethod]
@@ -33,7 +33,7 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
-        Assert.AreEqual(0, player.PlayedPaths.Count);
+        Assert.IsEmpty(player.PlayedPaths);
     }
 
     [TestMethod]
@@ -124,7 +124,7 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.AreEqual("0:00", viewModel.PositionText, StringComparer.Ordinal);
         Assert.IsTrue(viewModel.IsSeekEnabled);
-        Assert.AreEqual(0, player.SoughtPositions.Count);
+        Assert.IsEmpty(player.SoughtPositions);
         await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
         Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
         CollectionAssert.AreEqual(new[] { TimeSpan.Zero }, player.SoughtPositions.ToArray());
@@ -145,7 +145,7 @@ public sealed partial class MainWindowViewModelTests
         player.RaisePositionChanged(TimeSpan.FromSeconds(2));
         Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
         Assert.AreEqual(35d, viewModel.PositionSeconds);
-        Assert.AreEqual(0, player.SoughtPositions.Count);
+        Assert.IsEmpty(player.SoughtPositions);
 
         viewModel.CommitSeek();
         CollectionAssert.AreEqual(new[] { TimeSpan.FromSeconds(35) }, player.SoughtPositions.ToArray());
@@ -164,14 +164,14 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         await Task.Delay(TimeSpan.FromMilliseconds(200)).ConfigureAwait(false);
         dispatcher.RunPending();
-        Assert.AreEqual(0, player.SoughtPositions.Count);
+        Assert.IsEmpty(player.SoughtPositions);
 
         player.Duration = TimeSpan.FromMinutes(2);
         viewModel.PositionSeconds = 20;
         await viewModel.ShutdownAsync().ConfigureAwait(false);
         await Task.Delay(TimeSpan.FromMilliseconds(200)).ConfigureAwait(false);
         dispatcher.RunPending();
-        Assert.AreEqual(0, player.SoughtPositions.Count);
+        Assert.IsEmpty(player.SoughtPositions);
     }
 
     [TestMethod]
@@ -181,10 +181,9 @@ public sealed partial class MainWindowViewModelTests
         using var playerScope = player;
         viewModel.PositionSeconds = 10;
 
-        Assert.AreEqual(0, player.SoughtPositions.Count);
+        Assert.IsEmpty(player.SoughtPositions);
         Assert.IsFalse(viewModel.IsSeekEnabled);
     }
-
     [TestMethod]
     public void VolumeChanges_ClampPlayerVolumeToSupportedRange()
     {
@@ -196,7 +195,7 @@ public sealed partial class MainWindowViewModelTests
         viewModel.Volume = 125;
         Assert.AreEqual(1f, player.Volume);
         viewModel.Volume = 35;
-        Assert.AreEqual(0.35f, player.Volume, 0.0001f);
+        Assert.AreEqual(VolumeCurve.ToLinearGain(0.35), player.Volume, 0.0001f);
     }
 
     [TestMethod]
@@ -217,7 +216,7 @@ public sealed partial class MainWindowViewModelTests
 
         Assert.IsFalse(viewModel.IsMuted);
         Assert.AreEqual(42, viewModel.Volume);
-        Assert.AreEqual(0.42f, player.Volume, 0.0001f);
+        Assert.AreEqual(VolumeCurve.ToLinearGain(0.42), player.Volume, 0.0001f);
     }
 
     [TestMethod]
@@ -272,7 +271,7 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
         await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
-        Assert.AreEqual(0, player.PlayedPaths.Count);
+        Assert.IsEmpty(player.PlayedPaths);
     }
 
     [TestMethod]
@@ -397,7 +396,7 @@ public sealed partial class MainWindowViewModelTests
         player.RaisePositionChanged(TimeSpan.FromSeconds(4));
 
         Assert.AreEqual(stopCount + 1, player.StopCount);
-        Assert.AreEqual(1, player.PlayedPaths.Count);
+        Assert.HasCount(1, player.PlayedPaths);
         Assert.AreEqual(0, player.PositionChangedSubscriberCount);
         Assert.IsFalse(dispatcher.WaitAndRunPending(TimeSpan.FromMilliseconds(10)));
     }

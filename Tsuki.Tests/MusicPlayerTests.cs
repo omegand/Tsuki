@@ -226,7 +226,7 @@ public sealed class MusicPlayerTests
         foreach (var worker in workers)
             worker.Join();
 
-        Assert.AreEqual(0, errors.Count);
+        Assert.IsEmpty(errors);
     }
 
     private static void WriteSilentWav(string filePath, int sampleRate, int channels, int seconds)

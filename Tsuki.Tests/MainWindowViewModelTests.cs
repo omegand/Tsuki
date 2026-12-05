@@ -57,13 +57,13 @@ public sealed partial class MainWindowViewModelTests
         var result = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
 
         Assert.IsTrue(result);
-        Assert.AreEqual(2, viewModel.Tracks.Count);
-        Assert.AreEqual(2, viewModel.VisibleTracks.Count);
+        Assert.HasCount(2, viewModel.Tracks);
+        Assert.HasCount(2, viewModel.VisibleTracks);
         Assert.AreEqual("music", viewModel.FolderStatus, StringComparer.Ordinal);
         Assert.AreEqual("Select a track, then press Play", viewModel.PlaybackStatus, StringComparer.Ordinal);
         Assert.IsFalse(viewModel.IsPlaying);
         Assert.IsNull(viewModel.SelectedTrack);
-        Assert.IsFalse(viewModel.Tracks.Any(track => track.IsPlaying));
+        Assert.DoesNotContain(track => track.IsPlaying, viewModel.Tracks);
         Assert.AreEqual(2, player.StopCount);
     }
 
@@ -114,7 +114,7 @@ public sealed partial class MainWindowViewModelTests
         var result = await viewModel.LoadFolderAsync("empty").ConfigureAwait(false);
 
         Assert.IsTrue(result);
-        Assert.AreEqual(0, viewModel.Tracks.Count);
+        Assert.IsEmpty(viewModel.Tracks);
         Assert.AreEqual("No supported music files found", viewModel.PlaybackStatus, StringComparer.Ordinal);
     }
 
@@ -160,7 +160,7 @@ public sealed partial class MainWindowViewModelTests
         CollectionAssert.AreEqual(
             ExpectedRockNames,
             viewModel.VisibleTracks.Select(track => track.Name).ToArray());
-        Assert.AreEqual(3, viewModel.Tracks.Count);
+        Assert.HasCount(3, viewModel.Tracks);
     }
 
     [TestMethod]
@@ -226,7 +226,7 @@ public sealed partial class MainWindowViewModelTests
         await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
 
         Assert.AreEqual("Load a folder with supported music files first", viewModel.PlaybackStatus, StringComparer.Ordinal);
-        Assert.AreEqual(0, player.PlayedPaths.Count);
+        Assert.IsEmpty(player.PlayedPaths);
     }
 
     [TestMethod]
@@ -252,7 +252,7 @@ public sealed partial class MainWindowViewModelTests
         Assert.AreEqual(1, player.ResumeCount);
         Assert.IsTrue(viewModel.IsPlaying);
         Assert.AreEqual("Playing: one.mp3", viewModel.PlaybackStatus, StringComparer.Ordinal);
-        Assert.AreEqual(1, player.PlayedPaths.Count);
+        Assert.HasCount(1, player.PlayedPaths);
     }
 
     [TestMethod]
@@ -264,7 +264,7 @@ public sealed partial class MainWindowViewModelTests
         _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
 
         await viewModel.ToggleTrackCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
-        Assert.AreEqual(0, player.PlayedPaths.Count);
+        Assert.IsEmpty(player.PlayedPaths);
 
         await viewModel.ToggleTrackCommand.ExecuteAsync(tracks[1]).ConfigureAwait(false);
 

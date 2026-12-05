@@ -34,7 +34,7 @@ public sealed class MusicLibraryTests
 
         var tracks = await _library.ScanAsync(directory.Path).ConfigureAwait(false);
 
-        Assert.AreEqual(extensions.Length, tracks.Length);
+        Assert.HasCount(extensions.Length, tracks);
     }
 
     [TestMethod]
@@ -45,7 +45,7 @@ public sealed class MusicLibraryTests
 
         var tracks = await _library.ScanAsync(directory.Path).ConfigureAwait(false);
 
-        Assert.AreEqual(0, tracks.Length);
+        Assert.IsEmpty(tracks);
     }
 
     [TestMethod]
