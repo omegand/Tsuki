@@ -272,4 +272,47 @@ public sealed partial class MainWindowViewModelTests
         Assert.AreEqual(tracks[1].FilePath, player.PlayedPaths.Single(), StringComparer.Ordinal);
     }
 
+    [TestMethod]
+    public async Task PlaybackBadge_TracksPlaybackStateTransitions()
+    {
+        var tracks = CreateTracks("one.mp3");
+        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var playerScope = player;
+
+        Assert.AreEqual("No folder", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreEqual("No folder", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        Assert.AreEqual("Ready", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreEqual("Playing", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreEqual("Paused", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreEqual("Playing", viewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        player.PlayResult = false;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreEqual("Error", viewModel.PlaybackBadge, StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task PlaybackBadge_ReportsEmptyAndFolderError()
+    {
+        using var emptyViewModel = CreateViewModel(out var emptyPlayer, out _);
+        using var emptyPlayerScope = emptyPlayer;
+        _ = await emptyViewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        Assert.AreEqual("Empty", emptyViewModel.PlaybackBadge, StringComparer.Ordinal);
+
+        using var errorViewModel = CreateViewModel(out var errorPlayer, out _, exception: new IOException("access denied"));
+        using var errorPlayerScope = errorPlayer;
+        _ = await errorViewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        Assert.AreEqual("Error", errorViewModel.PlaybackBadge, StringComparer.Ordinal);
+    }
 }

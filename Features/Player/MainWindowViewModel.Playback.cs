@@ -18,7 +18,7 @@ internal sealed partial class MainWindowViewModel
         var track = Tracks[index];
         var requestVersion = Interlocked.Increment(ref _playRequestVersion);
         NowPlayingTrack = track;
-        PlaybackStatus = FormatPlaybackStatus("Loading", track.Name);
+        SetPlaybackState("Loading", FormatPlaybackStatus("Loading", track.Name));
 
         await _playbackSemaphore.WaitAsync(CancellationToken.None).ConfigureAwait(true);
         try
@@ -36,7 +36,7 @@ internal sealed partial class MainWindowViewModel
                 ClearPlayingTrack();
                 NowPlayingTrack = null;
                 IsPlaying = false;
-                PlaybackStatus = TruncateStatus($"Could not play {track.Name}");
+                SetPlaybackState("Error", TruncateStatus($"Could not play {track.Name}"));
                 return;
             }
 
@@ -44,7 +44,7 @@ internal sealed partial class MainWindowViewModel
             SetPlayingTrack(track);
             UpdateTrackDurationAfterPlayback(track);
             IsPlaying = true;
-            PlaybackStatus = FormatPlaybackStatus("Playing", track.Name);
+            SetPlaybackState("Playing", FormatPlaybackStatus("Playing", track.Name));
         }
         catch (Exception exception) when (exception is IOException
                                            or UnauthorizedAccessException
@@ -59,7 +59,7 @@ internal sealed partial class MainWindowViewModel
             ClearPlayingTrack();
             NowPlayingTrack = null;
             IsPlaying = false;
-            PlaybackStatus = TruncateStatus($"Could not play {track.Name}: {exception.Message}");
+            SetPlaybackState("Error", TruncateStatus($"Could not play {track.Name}: {exception.Message}"));
         }
         finally
         {
@@ -91,18 +91,10 @@ internal sealed partial class MainWindowViewModel
         catch (Microsoft.Data.Sqlite.SqliteException) { }
     }
 
-    private static string GetPlaybackBadge(string status)
+    private void SetPlaybackState(string badge, string status)
     {
-        return status switch
-        {
-            var value when value.StartsWith("Playing:", StringComparison.Ordinal) => "Playing",
-            var value when value.StartsWith("Paused:", StringComparison.Ordinal) => "Paused",
-            var value when value.StartsWith("Loading:", StringComparison.Ordinal) => "Loading",
-            var value when value.StartsWith("Could not", StringComparison.Ordinal) => "Error",
-            "No supported music files found" => "Empty",
-            "Choose a folder to load music" or "Load a folder with supported music files first" => "No folder",
-            _ => "Ready",
-        };
+        PlaybackBadge = badge;
+        PlaybackStatus = status;
     }
 
     private static string FormatPlaybackStatus(string prefix, string trackName)
@@ -122,14 +114,14 @@ internal sealed partial class MainWindowViewModel
     {
         _musicPlayer.Pause();
         IsPlaying = false;
-        PlaybackStatus = FormatPlaybackStatus("Paused", Tracks[_loadedTrackIndex].Name);
+        SetPlaybackState("Paused", FormatPlaybackStatus("Paused", Tracks[_loadedTrackIndex].Name));
     }
 
     private void ResumePlayback()
     {
         _musicPlayer.Resume();
         IsPlaying = true;
-        PlaybackStatus = FormatPlaybackStatus("Playing", Tracks[_loadedTrackIndex].Name);
+        SetPlaybackState("Playing", FormatPlaybackStatus("Playing", Tracks[_loadedTrackIndex].Name));
     }
 
     private void SetPlayingTrack(MusicTrack track)

@@ -67,6 +67,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private string _playbackStatus = "Choose a folder to load music";
 
     [ObservableProperty]
+    private string _playbackBadge = "No folder";
+
+    [ObservableProperty]
     private string _storageStatus = string.Empty;
 
     [ObservableProperty]
@@ -109,8 +112,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private MusicTrack? _nowPlayingTrack;
 
     public string CurrentTrackDisplayName => NowPlayingTrack?.DisplayName ?? "Nothing playing";
-
-    public string PlaybackBadge => GetPlaybackBadge(PlaybackStatus);
 
     public bool HasSearchText => !string.IsNullOrEmpty(SearchText);
 
@@ -176,9 +177,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
                 RefreshVisibleTracks();
                 FolderStatus = folderPath;
-                PlaybackStatus = files.Length == 0
-                    ? "No supported music files found"
-                    : "Select a track, then press Play";
+                if (files.Length == 0)
+                    SetPlaybackState("Empty", "No supported music files found");
+                else
+                    SetPlaybackState("Ready", "Select a track, then press Play");
                 IsPlaying = false;
                 StartDurationResolution(files, folderLoadVersion);
             }
@@ -192,7 +194,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             FolderStatus = "Could not read folder";
-            PlaybackStatus = exception.Message;
+            SetPlaybackState("Error", exception.Message);
             return false;
         }
     }
@@ -258,7 +260,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
         if (_currentTrackIndex < 0)
         {
-            PlaybackStatus = "Load a folder with supported music files first";
+            SetPlaybackState("No folder", "Load a folder with supported music files first");
             return;
         }
 
@@ -299,9 +301,6 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     }
 
     partial void OnStorageStatusChanged(string value) => OnPropertyChanged(nameof(HasStorageStatus));
-
-    partial void OnPlaybackStatusChanged(string value) =>
-        OnPropertyChanged(nameof(PlaybackBadge));
 
     partial void OnNowPlayingTrackChanged(MusicTrack? value) =>
         OnPropertyChanged(nameof(CurrentTrackDisplayName));
