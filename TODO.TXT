@@ -1,7 +1,5 @@
-0. "Select a track, then press Play"" does not fit within the status pill
-0.1. Scroll bar becomes visible when dragged and it's ugly.
-0.2 "Soften the bottom list edge: track names right against the bottom border of the card—adding a subtle OpacityMask gradient fade on the last ~16px of the ListBox makes scrolling feel silky."
 1. Add shuffle button
 2. Add loop-currrent button
 3. Add "launch on startup" setting
 4. Add "clear" button to search bar
+5. Minimize to system tray.

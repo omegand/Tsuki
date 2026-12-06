@@ -26,6 +26,29 @@
     <SolidColorBrush x:Key="ScrollBarThumb" Color="#887C789B" />
     <SolidColorBrush x:Key="ScrollBarThumbHover" Color="#B9B7ED" />
     <SolidColorBrush x:Key="ScrollBarThumbPressed" Color="#E8C994" />
+    <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarThumbBackground" Color="#887C789B" />
+    <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#B9B7ED" />
+    <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#E8C994" />
+    <SolidColorBrush x:Key="ScrollBarThumbFillDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBackgroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBackgroundPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBackgroundDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonBorderBrushDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundDisabled" Color="Transparent" />
     <SolidColorBrush x:Key="ShortcutHoverSurface" Color="#342A2947" />
     <SolidColorBrush x:Key="ButtonAccentHover" Color="#F0D8A7" />
     <SolidColorBrush x:Key="ButtonAccentBorder" Color="#80E8C994" />
