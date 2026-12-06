@@ -75,7 +75,15 @@
                 <ListBox ItemsSource="{Binding VisibleTracks}"
                          SelectedItem="{Binding SelectedTrack}"
                          DoubleTapped="TrackList_DoubleTapped"
-                         Background="Transparent" Margin="0,8">
+                         Background="Transparent" Margin="0,8"
+                         Padding="0,0,0,12">
+                    <ListBox.OpacityMask>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#FFFFFFFF" Offset="0" />
+                            <GradientStop Color="#FFFFFFFF" Offset="0.93" />
+                            <GradientStop Color="#00FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                    </ListBox.OpacityMask>
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <VirtualizingStackPanel />
