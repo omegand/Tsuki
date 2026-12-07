@@ -122,6 +122,7 @@ public sealed class SqliteSettingsStoreTests
         var store = database.Store;
 
         await store.SetIsMutedAsync(isMuted: true).ConfigureAwait(false);
+        await store.SetIsShuffleEnabledAsync(isShuffleEnabled: true).ConfigureAwait(false);
         Assert.IsTrue(await store.GetIsMutedAsync().ConfigureAwait(false));
 
         await store.SetIsMutedAsync(isMuted: false).ConfigureAwait(false);
@@ -137,6 +138,27 @@ public sealed class SqliteSettingsStoreTests
     }
 
     [TestMethod]
+    public async Task IsShuffleEnabled_RoundTripsAndHandlesMalformedValues()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+
+        await store.SetIsShuffleEnabledAsync(isShuffleEnabled: true).ConfigureAwait(false);
+        Assert.IsTrue(await store.GetIsShuffleEnabledAsync().ConfigureAwait(false));
+
+        await store.SetIsShuffleEnabledAsync(isShuffleEnabled: false).ConfigureAwait(false);
+        Assert.IsFalse(await store.GetIsShuffleEnabledAsync().ConfigureAwait(false));
+
+        using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
+        await connection.OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE settings SET value = 'invalid' WHERE key = 'is_shuffle_enabled';";
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+
+        Assert.IsNull(await store.GetIsShuffleEnabledAsync().ConfigureAwait(false));
+    }
+
+    [TestMethod]
     public async Task SettingsSnapshot_ReadsEveryPersistedKeyTogether()
     {
         using var database = new TemporarySqliteDatabase();
@@ -147,6 +169,7 @@ public sealed class SqliteSettingsStoreTests
             new ShortcutSettings("Alt+Left", "Alt+P", "Alt+Right")).ConfigureAwait(false);
         await store.SetVolumeAsync(42.5).ConfigureAwait(false);
         await store.SetIsMutedAsync(isMuted: true).ConfigureAwait(false);
+        await store.SetIsShuffleEnabledAsync(isShuffleEnabled: true).ConfigureAwait(false);
         await store.SetLastMusicFolderAsync("C:\\Music").ConfigureAwait(false);
         await store.SetLastMusicTrackAsync("C:\\Music\\song.mp3").ConfigureAwait(false);
 
@@ -163,6 +186,7 @@ public sealed class SqliteSettingsStoreTests
         Assert.AreEqual(20, window.Y);
         Assert.AreEqual(42.5, snapshot.Volume);
         Assert.IsTrue(snapshot.IsMuted);
+        Assert.IsTrue(snapshot.IsShuffleEnabled);
         Assert.AreEqual("Alt+Left", shortcuts.Previous, StringComparer.Ordinal);
         Assert.AreEqual("Alt+P", shortcuts.PlayPause, StringComparer.Ordinal);
         Assert.AreEqual("Alt+Right", shortcuts.Next, StringComparer.Ordinal);

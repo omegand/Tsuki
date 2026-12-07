@@ -10,6 +10,8 @@ internal sealed class NullSettingsStore : ISettingsStore
 
     public int MutedSaveCount { get; private set; }
 
+    public int ShuffleEnabledSaveCount { get; private set; }
+
     public Task<SettingsSnapshot> GetSettingsSnapshotAsync()
     {
         return Task.FromResult(Snapshot);
@@ -94,6 +96,17 @@ internal sealed class NullSettingsStore : ISettingsStore
     public Task SetIsMutedAsync(bool isMuted)
     {
         MutedSaveCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task<bool?> GetIsShuffleEnabledAsync()
+    {
+        return Task.FromResult<bool?>(null);
+    }
+
+    public Task SetIsShuffleEnabledAsync(bool isShuffleEnabled)
+    {
+        ShuffleEnabledSaveCount++;
         return Task.CompletedTask;
     }
 

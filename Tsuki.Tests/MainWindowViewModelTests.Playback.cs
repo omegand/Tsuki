@@ -401,6 +401,105 @@ public sealed partial class MainWindowViewModelTests
         Assert.IsFalse(dispatcher.WaitAndRunPending(TimeSpan.FromMilliseconds(10)));
     }
 
+    [TestMethod]
+    public async Task Shuffle_VisitsAllTracksWithoutImmediateRepeatAndSupportsHistoryNavigation()
+    {
+        var tracks = CreateTracks("one.mp3", "two.mp3", "three.mp3", "four.mp3");
+        var step = 0;
+        using var viewModel = CreateViewModel(
+            out var player,
+            out _,
+            tracks,
+            nextRandomIndex: count => (step++ * 3 + 1) % count);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+
+        viewModel.ToggleShuffleCommand.Execute(parameter: null);
+        Assert.IsTrue(viewModel.IsShuffleEnabled);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        var visited = new List<MusicTrack> { viewModel.SelectedTrack! };
+
+        for (var i = 0; i < tracks.Length - 1; i++)
+        {
+            var previousTrack = viewModel.SelectedTrack;
+            await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+            Assert.IsNotNull(viewModel.SelectedTrack);
+            Assert.AreNotSame(previousTrack, viewModel.SelectedTrack);
+            visited.Add(viewModel.SelectedTrack);
+        }
+
+        CollectionAssert.AreEquivalent(tracks, visited);
+
+        // Previous walks back through shuffle history, and Next walks forward again.
+        await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(visited[^2], viewModel.SelectedTrack);
+        await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(visited[^1], viewModel.SelectedTrack);
+    }
+
+    [TestMethod]
+    public async Task Shuffle_HandlesSingleTrackAndEmptyLibrary()
+    {
+        using var emptyViewModel = CreateViewModel(out var emptyPlayer, out _);
+        using var emptyPlayerScope = emptyPlayer;
+        emptyViewModel.ToggleShuffleCommand.Execute(parameter: null);
+        await emptyViewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        await emptyViewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.IsEmpty(emptyPlayer.PlayedPaths);
+
+        var singleTrack = CreateTracks("only.mp3");
+        using var singleViewModel = CreateViewModel(out var singlePlayer, out _, singleTrack);
+        using var singlePlayerScope = singlePlayer;
+        _ = await singleViewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        singleViewModel.ToggleShuffleCommand.Execute(parameter: null);
+
+        await singleViewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(singleTrack[0], singleViewModel.SelectedTrack);
+        Assert.HasCount(1, singlePlayer.PlayedPaths);
+    }
+
+    [TestMethod]
+    [SuppressMessage(
+        "Reliability",
+        "CA2000",
+        Justification = "The view model owns and disposes the injected hotkey service.")]
+    public async Task ToggleShuffle_PersistsPreferenceAndLoadPreferencesRestoresWithoutSaving()
+    {
+        var settingsStore = new NullSettingsStore
+        {
+            Snapshot = new Tsuki.Core.Settings.SettingsSnapshot(
+                LastMusicFolder: null,
+                LastMusicTrack: null,
+                WindowWidth: null,
+                WindowHeight: null,
+                WindowX: null,
+                WindowY: null,
+                Volume: null,
+                IsMuted: null,
+                PreviousShortcut: null,
+                PlayPauseShortcut: null,
+                NextShortcut: null,
+                IsShuffleEnabled: true),
+        };
+        using var player = new StubAudioPlayer();
+        var dispatcher = new QueuedDispatcher();
+        using var viewModel = new MainWindowViewModel(
+            new StubMusicLibrary([]),
+            player,
+            dispatcher,
+            settingsStore,
+            new StubGlobalHotkeyService());
+
+        await viewModel.LoadPreferencesAsync().ConfigureAwait(false);
+        Assert.IsTrue(viewModel.IsShuffleEnabled);
+        Assert.AreEqual(0, settingsStore.ShuffleEnabledSaveCount);
+
+        viewModel.ToggleShuffleCommand.Execute(parameter: null);
+        Assert.IsFalse(viewModel.IsShuffleEnabled);
+        Assert.AreEqual(1, settingsStore.ShuffleEnabledSaveCount);
+    }
+
     [SuppressMessage(
         "Reliability",
         "CA2000",
@@ -409,7 +508,8 @@ public sealed partial class MainWindowViewModelTests
         out StubAudioPlayer player,
         out QueuedDispatcher dispatcher,
         MusicTrack[]? tracks = null,
-        Exception? exception = null)
+        Exception? exception = null,
+        Func<int, int>? nextRandomIndex = null)
     {
         player = new StubAudioPlayer();
         dispatcher = new QueuedDispatcher();
@@ -421,7 +521,8 @@ public sealed partial class MainWindowViewModelTests
             player,
             dispatcher,
             new NullSettingsStore(),
-            hotkeyService);
+            hotkeyService,
+            nextRandomIndex: nextRandomIndex);
     }
 
     private static MusicTrack[] CreateTracks(params string[] names)
