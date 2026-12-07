@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,6 +43,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     private readonly SearchDebouncer _searchDebouncer;
     private readonly SearchDebouncer _seekDebouncer;
+    private readonly Func<int, int> _nextRandomIndex;
     private readonly List<MusicTrack> _tracks = [];
     private readonly ReadOnlyCollection<MusicTrack> _tracksView;
     private int _currentTrackIndex = -1;
@@ -97,6 +99,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private bool _isMuted;
 
     [ObservableProperty]
+    private bool _isShuffleEnabled;
+
+    [ObservableProperty]
     private string _previousShortcut = ShortcutSettings.DefaultPrevious;
 
     [ObservableProperty]
@@ -124,7 +129,8 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         ISettingsStore settingsStore,
         IGlobalHotkeyService globalHotkeyService,
         ITrackDurationCache? durationCache = null,
-        ITrackDurationResolver? durationResolver = null)
+        ITrackDurationResolver? durationResolver = null,
+        Func<int, int>? nextRandomIndex = null)
     {
         _musicLibrary = musicLibrary;
         _musicPlayer = musicPlayer;
@@ -133,6 +139,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         _globalHotkeyService = globalHotkeyService;
         _durationCache = durationCache;
         _durationResolver = durationResolver;
+        _nextRandomIndex = nextRandomIndex ?? RandomNumberGenerator.GetInt32;
         _searchDebouncer = new SearchDebouncer(
             mainThreadDispatcher,
             TimeSpan.FromMilliseconds(120));
@@ -173,6 +180,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
                 NowPlayingTrack = null;
                 _tracks.Clear();
                 _tracks.AddRange(files);
+                ResetShuffleState();
                 ResetPosition();
 
                 RefreshVisibleTracks();
@@ -312,6 +320,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     }
 
     [RelayCommand]
+    private void ToggleShuffle()
+    {
+        IsShuffleEnabled = !IsShuffleEnabled;
+    }
+
+    [RelayCommand]
     private void ClearSearch()
     {
         SearchText = string.Empty;
@@ -325,6 +339,15 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         if (!_isApplyingPreferences)
         {
             _ = SaveMutedAsync(value);
+        }
+    }
+
+    partial void OnIsShuffleEnabledChanged(bool value)
+    {
+        ResetShuffleState();
+        if (!_isApplyingPreferences)
+        {
+            _ = SaveShuffleEnabledAsync(value);
         }
     }
 

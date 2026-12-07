@@ -68,35 +68,53 @@
                                Classes="text-xs text-muted tnum" VerticalAlignment="Center"
                                MinWidth="32" TextAlignment="Right" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
-                            VerticalAlignment="Center">
-                    <Button Command="{Binding PreviousCommand}"
-                            Classes="btn-icon btn-transport-small cursor-hand"
-                            ToolTip.Tip="Previous track"
-                            AutomationProperties.Name="Previous track">
-                        <PathIcon Width="16" Height="16"
-                                  Data="{DynamicResource IconPrevious}" />
+                <Grid Grid.Column="1"
+                      ColumnDefinitions="34,Auto,34"
+                      ColumnSpacing="4"
+                      VerticalAlignment="Center">
+                    <Button Grid.Column="0"
+                            Command="{Binding ToggleShuffleCommand}"
+                            Classes="btn-icon btn-toggle btn-transport-small cursor-hand"
+                            Classes.active="{Binding IsShuffleEnabled}"
+                            ToolTip.Tip="Shuffle"
+                            AutomationProperties.Name="Shuffle">
+                        <PathIcon Width="18" Height="18"
+                                  Data="{DynamicResource IconShuffle}" />
                     </Button>
-                    <Border BoxShadow="0 0 18 0 #4DE8C994" CornerRadius="20">
-                        <Button Command="{Binding TogglePlayCommand}"
-                                Classes="btn-icon btn-accent btn-play cursor-hand"
-                                ToolTip.Tip="Play or pause"
-                                AutomationProperties.Name="Play or pause">
-                            <Grid Width="18" Height="18">
-                                <PathIcon Data="{DynamicResource IconPlay}"
-                                          IsVisible="{Binding !IsPlaying}" />
-                                <PathIcon Data="{DynamicResource IconPause}"
-                                          IsVisible="{Binding IsPlaying}" />
-                            </Grid>
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                VerticalAlignment="Center">
+                        <Button Command="{Binding PreviousCommand}"
+                                Classes="btn-icon btn-transport-small cursor-hand"
+                                ToolTip.Tip="Previous track"
+                                AutomationProperties.Name="Previous track">
+                            <PathIcon Width="16" Height="16"
+                                      Data="{DynamicResource IconPrevious}" />
                         </Button>
-                    </Border>
-                    <Button Command="{Binding NextCommand}"
-                            Classes="btn-icon btn-transport-small cursor-hand"
-                            ToolTip.Tip="Next track"
-                            AutomationProperties.Name="Next track">
-                        <PathIcon Width="16" Height="16" Data="{DynamicResource IconNext}" />
-                    </Button>
-                </StackPanel>
+                        <Border BoxShadow="0 0 18 0 #4DE8C994" CornerRadius="20">
+                            <Button Command="{Binding TogglePlayCommand}"
+                                    Classes="btn-icon btn-accent btn-play cursor-hand"
+                                    ToolTip.Tip="Play or pause"
+                                    AutomationProperties.Name="Play or pause">
+                                <Grid Width="18" Height="18">
+                                    <PathIcon Data="{DynamicResource IconPlay}"
+                                              IsVisible="{Binding !IsPlaying}" />
+                                    <PathIcon Data="{DynamicResource IconPause}"
+                                              IsVisible="{Binding IsPlaying}" />
+                                </Grid>
+                            </Button>
+                        </Border>
+                        <Button Command="{Binding NextCommand}"
+                                Classes="btn-icon btn-transport-small cursor-hand"
+                                ToolTip.Tip="Next track"
+                                AutomationProperties.Name="Next track">
+                            <PathIcon Width="16" Height="16" Data="{DynamicResource IconNext}" />
+                        </Button>
+                    </StackPanel>
+                    <!-- Reserved symmetric slot for future loop toggle (TODO #2) -->
+                    <Border Grid.Column="2" Width="34" Height="34" IsHitTestVisible="False" />
+                </Grid>
             </Grid>
         </Grid>
     </Border>

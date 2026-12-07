@@ -25,6 +25,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     private const string WindowYKey = "window_y";
     private const string VolumeKey = "volume";
     private const string IsMutedKey = "is_muted";
+    private const string IsShuffleEnabledKey = "is_shuffle_enabled";
     private const string PreviousShortcutKey = "previous_shortcut";
     private const string PlayPauseShortcutKey = "play_pause_shortcut";
     private const string NextShortcutKey = "next_shortcut";
@@ -60,7 +61,8 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             ParseBool(values.GetValueOrDefault(IsMutedKey)),
             values.GetValueOrDefault(PreviousShortcutKey),
             values.GetValueOrDefault(PlayPauseShortcutKey),
-            values.GetValueOrDefault(NextShortcutKey));
+            values.GetValueOrDefault(NextShortcutKey),
+            ParseBool(values.GetValueOrDefault(IsShuffleEnabledKey)));
     }
 
     public async Task<string?> GetLastMusicFolderAsync()
@@ -142,6 +144,17 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     public async Task SetIsMutedAsync(bool isMuted)
     {
         await SetStringAsync(IsMutedKey, FormatBool(isMuted)).ConfigureAwait(false);
+    }
+
+    public async Task<bool?> GetIsShuffleEnabledAsync()
+    {
+        var value = await GetStringAsync(IsShuffleEnabledKey).ConfigureAwait(false);
+        return ParseBool(value);
+    }
+
+    public async Task SetIsShuffleEnabledAsync(bool isShuffleEnabled)
+    {
+        await SetStringAsync(IsShuffleEnabledKey, FormatBool(isShuffleEnabled)).ConfigureAwait(false);
     }
 
     public async Task<string?> GetPreviousShortcutAsync()

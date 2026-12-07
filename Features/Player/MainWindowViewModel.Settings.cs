@@ -72,6 +72,9 @@ internal sealed partial class MainWindowViewModel
             if (snapshot.IsMuted.HasValue)
                 IsMuted = snapshot.IsMuted.Value;
 
+            if (snapshot.IsShuffleEnabled.HasValue)
+                IsShuffleEnabled = snapshot.IsShuffleEnabled.Value;
+
             var shortcuts = snapshot.ToShortcutSettings();
             PreviousShortcut = shortcuts.Previous;
             PlayPauseShortcut = shortcuts.PlayPause;
@@ -162,6 +165,13 @@ internal sealed partial class MainWindowViewModel
     {
         await SaveSettingAsync(
             () => _settingsStore.SetIsMutedAsync(isMuted),
+            "Could not save settings").ConfigureAwait(true);
+    }
+
+    private async Task SaveShuffleEnabledAsync(bool isShuffleEnabled)
+    {
+        await SaveSettingAsync(
+            () => _settingsStore.SetIsShuffleEnabledAsync(isShuffleEnabled),
             "Could not save settings").ConfigureAwait(true);
     }
 

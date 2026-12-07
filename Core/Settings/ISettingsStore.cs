@@ -21,6 +21,8 @@ internal interface ISettingsStore
     Task SetVolumeAsync(double volume);
     Task<bool?> GetIsMutedAsync();
     Task SetIsMutedAsync(bool isMuted);
+    Task<bool?> GetIsShuffleEnabledAsync();
+    Task SetIsShuffleEnabledAsync(bool isShuffleEnabled);
     Task<string?> GetPreviousShortcutAsync();
     Task SetPreviousShortcutAsync(string shortcut);
     Task<string?> GetPlayPauseShortcutAsync();
