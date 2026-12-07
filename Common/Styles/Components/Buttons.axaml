@@ -18,6 +18,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusFull}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Padding" Value="8" />
         <Setter Property="MinWidth" Value="36" />
         <Setter Property="MinHeight" Value="36" />
@@ -25,6 +27,69 @@
     <Style Selector="Button.btn-icon:pointerover">
         <Setter Property="Background" Value="{DynamicResource ButtonIconHover}" />
         <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+    </Style>
+    <Style Selector="Button.btn-icon.active">
+        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+    </Style>
+    <Style Selector="Button.btn-icon.active:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ButtonIconHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ButtonIconHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonIconHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonIconHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle.active">
+        <Setter Property="Background" Value="{DynamicResource ButtonToggleActiveSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonToggleActiveBorder}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonToggleActiveSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonToggleActiveBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource MoonGold}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle.active:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ButtonToggleActiveHoverSurface}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonToggleActiveHoverSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
+    </Style>
+    <Style Selector="Button.btn-icon.btn-toggle.active:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ButtonToggleActiveHoverSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonAccentBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonAccentHover}" />
     </Style>
     <Style Selector="Button.btn-accent">
         <Setter Property="Background" Value="{DynamicResource MoonGold}" />

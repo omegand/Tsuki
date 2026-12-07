@@ -52,6 +52,9 @@
     <SolidColorBrush x:Key="ShortcutHoverSurface" Color="#342A2947" />
     <SolidColorBrush x:Key="ButtonAccentHover" Color="#F0D8A7" />
     <SolidColorBrush x:Key="ButtonAccentBorder" Color="#80E8C994" />
+    <SolidColorBrush x:Key="ButtonToggleActiveSurface" Color="#2EE8C994" />
+    <SolidColorBrush x:Key="ButtonToggleActiveHoverSurface" Color="#4AE8C994" />
+    <SolidColorBrush x:Key="ButtonToggleActiveBorder" Color="#73E8C994" />
     <SolidColorBrush x:Key="ButtonGhostHover" Color="#332B2943" />
     <SolidColorBrush x:Key="ButtonIconHover" Color="#332B2943" />
     <SolidColorBrush x:Key="TrackRowBase" Color="#001E1B35" />

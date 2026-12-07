@@ -10,6 +10,12 @@ Current hitboxes: seek 30px; volume 38px. See [PlayerDockView.axaml](./Features/
 
 RepeatButton ignores `BorderBrush` and `BorderThickness`; debug outlines require a template overlay.
 
+## Fluent2 buttons
+
+Fluent2 12.2.1's `Button:pointerover` and `Button:pressed` styles set `Background`, `BorderBrush`, and `Foreground` directly on `/template/ ContentPresenter#PART_ContentPresenter`, overriding `TemplateBinding` setters on the `Button` itself.
+
+Custom button state styles (such as `.btn-toggle`) must target `/template/ ContentPresenter#PART_ContentPresenter` for `:pointerover` and `:pressed` states to preserve distinct inactive vs. active hover/pressed visuals. See [Buttons.axaml](./Common/Styles/Components/Buttons.axaml).
+
 # Global hotkey quirks
 
 Windows global hotkeys use a `WH_KEYBOARD_LL` low-level hook because the shortcut editor accepts arbitrary Avalonia key combinations, including bare keys and keys that `RegisterHotKey` cannot represent. `RegisterHotKey` also requires an HWND/message-pump target, while the hook works without a window.
