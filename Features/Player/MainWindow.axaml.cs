@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -16,14 +15,17 @@ namespace Tsuki.Features.Player;
 internal sealed partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
+    private WindowSettings? _lastNormalBounds;
     private bool _isClosingFinalized;
     private bool _isClosingInProgress;
 
-    internal MainWindow(MainWindowViewModel viewModel)
+    internal MainWindow(MainWindowViewModel viewModel, WindowSettings? startupPlacement)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+        PositionChanged += Window_PositionChanged;
+        ApplyStartupPlacement(startupPlacement);
     }
 
     [SuppressMessage(
@@ -35,31 +37,65 @@ internal sealed partial class MainWindow : Window
         try
         {
             base.OnOpened(e);
-            var settings = await _viewModel.LoadSettingsAsync().ConfigureAwait(true);
-            if (settings is not null)
-            {
-                if (WindowPlacement.IsSizeValid(settings.Width, settings.Height, MinWidth, MinHeight))
-                {
-                    Width = settings.Width;
-                    Height = settings.Height;
-                }
-
-                var targetPosition = new PixelPoint((int)settings.X, (int)settings.Y);
-                var targetBounds = new PixelRect(
-                    targetPosition,
-                    PixelSize.FromSize(new Size(Width, Height), RenderScaling));
-                IReadOnlyList<PixelRect> workingAreas = [.. Screens.All.Select(screen => screen.WorkingArea)];
-                if (WindowPlacement.IntersectsAnyWorkingArea(targetBounds, workingAreas))
-                    Position = targetPosition;
-            }
-
+            CaptureNormalBounds();
             _viewModel.StartGlobalHotkeys(TryGetPlatformHandle()?.Handle);
+            await _viewModel.RestoreStartupLibraryAsync().ConfigureAwait(true);
         }
         catch (Exception exception)
         {
             Debug.WriteLine($"Failed to initialize the main window: {exception}");
         }
     }
+
+    protected override void OnResized(WindowResizedEventArgs e)
+    {
+        base.OnResized(e);
+        CaptureNormalBounds();
+    }
+
+    private void ApplyStartupPlacement(WindowSettings? settings)
+    {
+        if (settings is null)
+            return;
+
+        if (WindowPlacement.IsSizeValid(settings.Width, settings.Height, MinWidth, MinHeight))
+        {
+            Width = settings.Width;
+            Height = settings.Height;
+        }
+
+        var screens = new List<WindowPlacement.ScreenGeometry>(Screens.All.Count);
+        foreach (var screen in Screens.All)
+        {
+            screens.Add(new WindowPlacement.ScreenGeometry(
+                screen.Bounds,
+                screen.WorkingArea,
+                screen.Scaling));
+        }
+
+        var scaling = Screens.Primary?.Scaling ?? RenderScaling;
+        if (WindowPlacement.ResolvePosition(settings, new Size(Width, Height), screens, scaling)
+            is not { } position)
+        {
+            return;
+        }
+
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Position = position;
+    }
+
+    private void CaptureNormalBounds()
+    {
+        var bounds = WindowPlacement.ResolveBoundsToPersist(
+            WindowState,
+            ClientSize,
+            new Size(Width, Height),
+            Position);
+        if (bounds is not null)
+            _lastNormalBounds = bounds;
+    }
+
+    private void Window_PositionChanged(object? sender, PixelPointEventArgs e) => CaptureNormalBounds();
 
     private void Window_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -112,8 +148,8 @@ internal sealed partial class MainWindow : Window
 
         try
         {
-            await _viewModel.CloseAsync(
-                new WindowSettings(Width, Height, Position.X, Position.Y)).ConfigureAwait(true);
+            CaptureNormalBounds();
+            await _viewModel.CloseAsync(_lastNormalBounds).ConfigureAwait(true);
         }
         catch (Exception exception)
         {

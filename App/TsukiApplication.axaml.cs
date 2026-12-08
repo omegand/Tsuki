@@ -56,7 +56,8 @@ internal sealed class TsukiApplication : Application
             desktop.Exit += (_, _) => apiHost.DisposeAsync().AsTask().GetAwaiter().GetResult();
 #endif
 
-            desktop.MainWindow = new MainWindow(viewModel);
+            var startupPlacement = viewModel.LoadStartupSettings();
+            desktop.MainWindow = new MainWindow(viewModel, startupPlacement);
         }
 
         base.OnFrameworkInitializationCompleted();

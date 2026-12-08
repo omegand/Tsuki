@@ -6,6 +6,10 @@ internal sealed class NullSettingsStore : ISettingsStore
 {
     public SettingsSnapshot Snapshot { get; init; } = SettingsSnapshot.Empty;
 
+    public Exception? SnapshotException { get; init; }
+
+    public int SnapshotReadCount { get; private set; }
+
     public int SelectedTrackSaveCount { get; private set; }
 
     public int MutedSaveCount { get; private set; }
@@ -16,7 +20,10 @@ internal sealed class NullSettingsStore : ISettingsStore
 
     public Task<SettingsSnapshot> GetSettingsSnapshotAsync()
     {
-        return Task.FromResult(Snapshot);
+        SnapshotReadCount++;
+        return SnapshotException is not null
+            ? Task.FromException<SettingsSnapshot>(SnapshotException)
+            : Task.FromResult(Snapshot);
     }
 
     public Task<string?> GetLastMusicFolderAsync()

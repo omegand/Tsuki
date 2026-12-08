@@ -41,9 +41,11 @@ internal sealed partial class MainWindowViewModel
         await DisposeMusicPlayerAsync().ConfigureAwait(false);
     }
 
-    public async Task CloseAsync(WindowSettings settings)
+    public async Task CloseAsync(WindowSettings? settings)
     {
-        await SaveWindowAndVolumeAsync(settings).ConfigureAwait(true);
+        if (settings is not null)
+            await SaveWindowAndVolumeAsync(settings).ConfigureAwait(true);
+
         await ShutdownAsync().ConfigureAwait(true);
     }
 

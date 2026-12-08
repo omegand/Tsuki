@@ -1,2 +1,2 @@
-4. Add "clear" button to search bar
-5. Minimize to system tray.
+1. When artist is present it forces the bottom player card to scale up (increase in vertical size) vs when it doesn't, leading to bad UX.
+3. Minimize to system tray.

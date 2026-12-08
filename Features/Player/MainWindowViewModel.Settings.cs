@@ -15,6 +15,7 @@ namespace Tsuki.Features.Player;
 internal sealed partial class MainWindowViewModel
 {
     private bool _isUpdatingLaunchOnStartup;
+    private SettingsSnapshot? _startupSnapshot;
 
     public bool IsLaunchOnStartupSupported => _startupRegistrationService.IsSupported;
 
@@ -26,22 +27,45 @@ internal sealed partial class MainWindowViewModel
 
     public bool HasStartupSettingsStatus => !string.IsNullOrEmpty(StartupSettingsStatus);
 
+    /// <summary>
+    /// Reads the settings snapshot once, applies the lightweight preferences immediately, and
+    /// returns the persisted window placement so the window can be sized and moved before it is
+    /// shown. The snapshot is kept for <see cref="RestoreStartupLibraryAsync" />.
+    /// </summary>
+    public WindowSettings? LoadStartupSettings()
+    {
+        var snapshot = ReadStartupSnapshot();
+        if (snapshot is null)
+            return null;
+
+        ApplyPreferences(snapshot);
+        _startupSnapshot = snapshot;
+        return snapshot.ToWindowSettings();
+    }
+
+    /// <summary>
+    /// Restores the last music folder and selected track from the snapshot already read by
+    /// <see cref="LoadStartupSettings" />, without touching the settings store again.
+    /// </summary>
+    public async Task RestoreStartupLibraryAsync()
+    {
+        var snapshot = _startupSnapshot;
+        _startupSnapshot = null;
+        if (snapshot is null)
+            return;
+
+        await RestoreLibraryAsync(snapshot).ConfigureAwait(true);
+    }
+
     public async Task<WindowSettings?> LoadSettingsAsync()
     {
-        try
-        {
-            var snapshot = await _settingsStore.GetSettingsSnapshotAsync().ConfigureAwait(true);
-            await ApplyPreferencesAsync(snapshot).ConfigureAwait(true);
-            return snapshot.ToWindowSettings();
-        }
-        catch (Exception exception) when (exception is IOException
-                                           or UnauthorizedAccessException
-                                           or SqliteException
-                                           or ArgumentException)
-        {
-            StorageStatus = $"Could not load settings: {exception.Message}";
+        var snapshot = await ReadStartupSnapshotAsync().ConfigureAwait(true);
+        if (snapshot is null)
             return null;
-        }
+
+        ApplyPreferences(snapshot);
+        await RestoreLibraryAsync(snapshot).ConfigureAwait(true);
+        return snapshot.ToWindowSettings();
     }
 
     public async Task<WindowSettings?> GetWindowSettingsAsync()
@@ -62,21 +86,49 @@ internal sealed partial class MainWindowViewModel
 
     public async Task LoadPreferencesAsync()
     {
+        var snapshot = await ReadStartupSnapshotAsync().ConfigureAwait(true);
+        if (snapshot is null)
+            return;
+
+        ApplyPreferences(snapshot);
+        await RestoreLibraryAsync(snapshot).ConfigureAwait(true);
+    }
+
+    private SettingsSnapshot? ReadStartupSnapshot()
+    {
         try
         {
-            var snapshot = await _settingsStore.GetSettingsSnapshotAsync().ConfigureAwait(true);
-            await ApplyPreferencesAsync(snapshot).ConfigureAwait(true);
+            return _settingsStore.GetSettingsSnapshotAsync().GetAwaiter().GetResult();
         }
-        catch (Exception exception) when (exception is IOException
-                                           or UnauthorizedAccessException
-                                           or SqliteException
-                                           or ArgumentException)
+        catch (Exception exception) when (IsSettingsReadFailure(exception))
         {
             StorageStatus = $"Could not load settings: {exception.Message}";
+            return null;
         }
     }
 
-    private async Task ApplyPreferencesAsync(SettingsSnapshot snapshot)
+    private async Task<SettingsSnapshot?> ReadStartupSnapshotAsync()
+    {
+        try
+        {
+            return await _settingsStore.GetSettingsSnapshotAsync().ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsSettingsReadFailure(exception))
+        {
+            StorageStatus = $"Could not load settings: {exception.Message}";
+            return null;
+        }
+    }
+
+    private static bool IsSettingsReadFailure(Exception exception)
+    {
+        return exception is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or ArgumentException;
+    }
+
+    private void ApplyPreferences(SettingsSnapshot snapshot)
     {
         _isApplyingPreferences = true;
         try
@@ -99,12 +151,25 @@ internal sealed partial class MainWindowViewModel
             NextShortcut = shortcuts.Next;
 
             SyncLaunchOnStartupFromService();
+        }
+        finally
+        {
+            _isApplyingPreferences = false;
+        }
+    }
 
-            if (!string.IsNullOrWhiteSpace(snapshot.LastMusicFolder) &&
-                await LoadFolderAsync(snapshot.LastMusicFolder).ConfigureAwait(true))
-            {
-                RestoreSelectedTrack(snapshot.LastMusicTrack);
-            }
+    private async Task RestoreLibraryAsync(SettingsSnapshot snapshot)
+    {
+        if (string.IsNullOrWhiteSpace(snapshot.LastMusicFolder) ||
+            !await LoadFolderAsync(snapshot.LastMusicFolder).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        _isApplyingPreferences = true;
+        try
+        {
+            RestoreSelectedTrack(snapshot.LastMusicTrack);
         }
         finally
         {

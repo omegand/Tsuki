@@ -1,6 +1,7 @@
 using Avalonia;
+using Avalonia.Controls;
 
-
+using Tsuki.Core.Settings;
 using Tsuki.Features.Player;
 
 namespace Tsuki.Tests;
@@ -14,6 +15,8 @@ public sealed class WindowPlacementTests
         Assert.IsTrue(WindowPlacement.IsSizeValid(520, 460, 520, 460));
         Assert.IsFalse(WindowPlacement.IsSizeValid(519, 460, 520, 460));
         Assert.IsFalse(WindowPlacement.IsSizeValid(520, 459, 520, 460));
+        Assert.IsFalse(WindowPlacement.IsSizeValid(double.NaN, 600, 520, 460));
+        Assert.IsFalse(WindowPlacement.IsSizeValid(800, double.PositiveInfinity, 520, 460));
     }
 
     [TestMethod]
@@ -41,5 +44,120 @@ public sealed class WindowPlacementTests
         Assert.IsTrue(WindowPlacement.IntersectsAnyWorkingArea(
             new PixelRect(2000, 100, 720, 600),
             workingAreas));
+    }
+
+    [TestMethod]
+    public void ResolvePosition_RestoresTargetPositionOnSecondaryMonitor()
+    {
+        var screens = CreateScreens();
+
+        var position = WindowPlacement.ResolvePosition(
+            new WindowSettings(800, 600, 2000, 100),
+            new Size(800, 600),
+            screens,
+            fallbackScaling: 1);
+
+        Assert.AreEqual(new PixelPoint(2000, 100), position);
+    }
+
+    [TestMethod]
+    public void ResolvePosition_RejectsOffScreenPositionsAndNonFiniteValues()
+    {
+        var screens = CreateScreens();
+
+        Assert.IsNull(WindowPlacement.ResolvePosition(
+            new WindowSettings(800, 600, 9000, 9000),
+            new Size(800, 600),
+            screens,
+            fallbackScaling: 1));
+        Assert.IsNull(WindowPlacement.ResolvePosition(
+            new WindowSettings(800, 600, double.NaN, 100),
+            new Size(800, 600),
+            screens,
+            fallbackScaling: 1));
+        Assert.IsNull(WindowPlacement.ResolvePosition(
+            new WindowSettings(800, 600, 100, double.PositiveInfinity),
+            new Size(800, 600),
+            screens,
+            fallbackScaling: 1));
+    }
+
+    [TestMethod]
+    public void GetScalingForPosition_UsesTheScreenContainingThePointThenFallsBack()
+    {
+        var screens = CreateScreens();
+
+        Assert.AreEqual(1, WindowPlacement.GetScalingForPosition(
+            new PixelPoint(100, 100), screens, fallbackScaling: 1.5));
+        Assert.AreEqual(2, WindowPlacement.GetScalingForPosition(
+            new PixelPoint(2000, 100), screens, fallbackScaling: 1.5));
+        Assert.AreEqual(1.5, WindowPlacement.GetScalingForPosition(
+            new PixelPoint(9000, 9000), screens, fallbackScaling: 1.5));
+    }
+
+    [TestMethod]
+    public void ResolvePosition_UsesFallbackScalingForPositionsOutsideEveryScreen()
+    {
+        var screens = CreateScreens();
+        var settings = new WindowSettings(800, 600, 100, -700);
+
+        Assert.IsNull(WindowPlacement.ResolvePosition(
+            settings,
+            new Size(800, 600),
+            screens,
+            fallbackScaling: 1));
+        Assert.AreEqual(
+            new PixelPoint(100, -700),
+            WindowPlacement.ResolvePosition(
+                settings,
+                new Size(800, 600),
+                screens,
+                fallbackScaling: 1.5));
+    }
+
+    [TestMethod]
+    public void ResolveBoundsToPersist_OnlyCapturesNormalWindowState()
+    {
+        var clientSize = new Size(900, 700);
+        var frameSize = new Size(900, 700);
+        var position = new PixelPoint(30, 40);
+
+        var normal = WindowPlacement.ResolveBoundsToPersist(
+            WindowState.Normal, clientSize, frameSize, position);
+        var maximized = WindowPlacement.ResolveBoundsToPersist(
+            WindowState.Maximized, clientSize, frameSize, position);
+        var minimized = WindowPlacement.ResolveBoundsToPersist(
+            WindowState.Minimized, clientSize, frameSize, position);
+
+        Assert.AreEqual(new WindowSettings(900, 700, 30, 40), normal);
+        Assert.IsNull(maximized);
+        Assert.IsNull(minimized);
+    }
+
+    [TestMethod]
+    public void ResolveBoundsToPersist_FallsBackToFrameSizeWhenClientSizeIsInvalid()
+    {
+        var fallback = WindowPlacement.ResolveBoundsToPersist(
+            WindowState.Normal,
+            new Size(double.NaN, 0),
+            new Size(720, 600),
+            new PixelPoint(10, 20));
+        var invalid = WindowPlacement.ResolveBoundsToPersist(
+            WindowState.Normal,
+            new Size(double.NaN, double.PositiveInfinity),
+            new Size(double.NaN, 0),
+            new PixelPoint(10, 20));
+
+        Assert.AreEqual(new WindowSettings(720, 600, 10, 20), fallback);
+        Assert.IsNull(invalid);
+    }
+
+    private static WindowPlacement.ScreenGeometry[] CreateScreens()
+    {
+        return
+        [
+            new(new PixelRect(0, 0, 1920, 1080), new PixelRect(0, 0, 1920, 1040), 1),
+            new(new PixelRect(1920, 0, 1920, 1080), new PixelRect(1920, 0, 1920, 1040), 2),
+        ];
     }
 }
