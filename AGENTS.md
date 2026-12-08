@@ -52,3 +52,7 @@ Sandbox/          # [TBD] Test files, experimental prototypes, and scratchpads
 - Prefer existing resource keys and utility classes such as `rounded-*`, `text-*`, `btn-*`, `track-row`, `cursor-hand`, and `p-1`.
 - Use `DynamicResource` for theme values and `Classes` for reusable visual variants. Define states with Avalonia pseudo-classes such as `:pointerover`, `:focus`, `:pressed`, `:selected`, and dynamic `Classes.foo` bindings.
 - Add new global dictionaries or style includes to `App/App.axaml`. Keep colors, brushes, spacing, radius, icons, and window chrome out of feature code and code-behind.
+
+## 6. UX & Error Handling
+
+- **No Modal Error Popups:** Never show modal error popups, message boxes, or disruptive dialogs. When an operation fails, gracefully revert any invalid/failed state change and surface a subtle, non-blocking inline status message in the relevant UI surface.

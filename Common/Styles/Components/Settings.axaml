@@ -1,0 +1,44 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="FlyoutPresenter.settings-flyout">
+        <Setter Property="Background" Value="{DynamicResource PlayerDockSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderIce}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="MinWidth" Value="240" />
+        <Setter Property="MaxWidth" Value="280" />
+    </Style>
+
+    <Style Selector="ToggleSwitch.settings-toggle">
+        <Style.Resources>
+            <x:Double x:Key="ToggleSwitchThemeMinWidth">40</x:Double>
+            <GridLength x:Key="ToggleSwitchPreContentMargin">0</GridLength>
+            <GridLength x:Key="ToggleSwitchPostContentMargin">0</GridLength>
+            <SolidColorBrush x:Key="ToggleSwitchContainerBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="ToggleSwitchContainerBackgroundPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ToggleSwitchContainerBackgroundPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{StaticResource MoonGoldColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#F0D8A7" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#D8B880" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#80E8C994" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#80E8C994" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#80E8C994" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{StaticResource Surface0Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{StaticResource Surface0Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{StaticResource Surface0Color}" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#280E0D1D" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#38272543" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#342A2947" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#3B958BAE" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#6AB9B4E8" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="{StaticResource PeriwinkleColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="{StaticResource TextMutedColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="{StaticResource TextPrimaryColor}" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="{StaticResource TextPrimaryColor}" />
+        </Style.Resources>
+        <Setter Property="MinWidth" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+</Styles>

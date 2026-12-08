@@ -122,6 +122,42 @@
                                   Data="{DynamicResource IconLoop}" />
                     </Button>
                 </Grid>
+                <Button Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Classes="btn-icon btn-transport-small cursor-hand"
+                        ToolTip.Tip="Settings"
+                        AutomationProperties.Name="Settings">
+                    <PathIcon Width="16" Height="16"
+                              Data="{DynamicResource IconSettings}" />
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight"
+                                FlyoutPresenterClasses="settings-flyout">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Settings"
+                                           Classes="text-xs font-semibold text-secondary" />
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="12"
+                                      IsVisible="{Binding IsLaunchOnStartupSupported}">
+                                    <TextBlock Grid.Column="0"
+                                               Text="Launch on startup"
+                                               Classes="text-sm text-primary"
+                                               VerticalAlignment="Center" />
+                                    <ToggleSwitch Grid.Column="1"
+                                                  Classes="settings-toggle"
+                                                  IsChecked="{Binding IsLaunchOnStartupEnabled, Mode=TwoWay}"
+                                                  OnContent=""
+                                                  OffContent=""
+                                                  VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Text="{Binding StartupSettingsStatus}"
+                                           IsVisible="{Binding HasStartupSettingsStatus}"
+                                           Classes="text-xs text-muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </Grid>
         </Grid>
     </Border>

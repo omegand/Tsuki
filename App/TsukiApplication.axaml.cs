@@ -46,7 +46,8 @@ internal sealed class TsukiApplication : Application
                 settingsStore,
                 CreateGlobalHotkeyService(OperatingSystem.IsWindows()),
                 new SqliteTrackDurationCache(),
-                durationResolver);
+                durationResolver,
+                startupRegistrationService: CreateStartupRegistrationService(OperatingSystem.IsWindows()));
 
 #if ENABLE_PLAYBACK_API
             var apiHost = new PlaybackApiHost(
@@ -66,5 +67,12 @@ internal sealed class TsukiApplication : Application
         return isWindows
             ? new WindowsGlobalHotkeyService()
             : new NoOpGlobalHotkeyService();
+    }
+
+    internal static IStartupRegistrationService CreateStartupRegistrationService(bool isWindows)
+    {
+        return isWindows
+            ? new WindowsStartupRegistrationService()
+            : new NoOpStartupRegistrationService();
     }
 }

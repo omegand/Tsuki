@@ -1,3 +1,2 @@
-3. Add "launch on startup" setting
 4. Add "clear" button to search bar
 5. Minimize to system tray.

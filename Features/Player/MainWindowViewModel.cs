@@ -27,6 +27,7 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private readonly IMainThreadDispatcher _mainThreadDispatcher;
     private readonly ISettingsStore _settingsStore;
     private readonly IGlobalHotkeyService _globalHotkeyService;
+    private readonly IStartupRegistrationService _startupRegistrationService;
     private readonly ITrackDurationCache? _durationCache;
     private readonly ITrackDurationResolver? _durationResolver;
     [SuppressMessage(
@@ -133,13 +134,15 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         IGlobalHotkeyService globalHotkeyService,
         ITrackDurationCache? durationCache = null,
         ITrackDurationResolver? durationResolver = null,
-        Func<int, int>? nextRandomIndex = null)
+        Func<int, int>? nextRandomIndex = null,
+        IStartupRegistrationService? startupRegistrationService = null)
     {
         _musicLibrary = musicLibrary;
         _musicPlayer = musicPlayer;
         _mainThreadDispatcher = mainThreadDispatcher;
         _settingsStore = settingsStore;
         _globalHotkeyService = globalHotkeyService;
+        _startupRegistrationService = startupRegistrationService ?? new NoOpStartupRegistrationService();
         _durationCache = durationCache;
         _durationResolver = durationResolver;
         _nextRandomIndex = nextRandomIndex ?? RandomNumberGenerator.GetInt32;

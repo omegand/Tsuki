@@ -20,6 +20,7 @@
         <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Buttons.axaml" />
         <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Sliders.axaml" />
         <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Lists.axaml" />
+        <StyleInclude Source="avares://Tsuki/Common/Styles/Components/Settings.axaml" />
         <StyleInclude Source="avares://Tsuki/Common/Styles/Components/WindowChrome.axaml" />
     </Application.Styles>
 </Application>
