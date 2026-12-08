@@ -12,7 +12,8 @@ internal sealed record SettingsSnapshot(
     string? PreviousShortcut,
     string? PlayPauseShortcut,
     string? NextShortcut,
-    bool? IsShuffleEnabled = null)
+    bool? IsShuffleEnabled = null,
+    bool? IsLoopEnabled = null)
 {
     public static SettingsSnapshot Empty { get; } = new(
         LastMusicFolder: null,
@@ -26,7 +27,8 @@ internal sealed record SettingsSnapshot(
         PreviousShortcut: null,
         PlayPauseShortcut: null,
         NextShortcut: null,
-        IsShuffleEnabled: null);
+        IsShuffleEnabled: null,
+        IsLoopEnabled: null);
 
     public WindowSettings? ToWindowSettings()
     {

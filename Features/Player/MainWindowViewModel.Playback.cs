@@ -144,8 +144,13 @@ internal sealed partial class MainWindowViewModel
     {
         _mainThreadDispatcher.Post(() =>
         {
-            if (_loadedTrackIndex == _currentTrackIndex)
-                _ = MoveTrackAsync(1);
+            if (_loadedTrackIndex == _currentTrackIndex && _loadedTrackIndex >= 0)
+            {
+                if (IsLoopEnabled)
+                    _ = StartTrackAsync(_loadedTrackIndex);
+                else
+                    _ = MoveTrackAsync(1);
+            }
         });
     }
 }

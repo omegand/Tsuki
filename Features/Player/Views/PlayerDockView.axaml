@@ -112,8 +112,15 @@
                             <PathIcon Width="16" Height="16" Data="{DynamicResource IconNext}" />
                         </Button>
                     </StackPanel>
-                    <!-- Reserved symmetric slot for future loop toggle (TODO #2) -->
-                    <Border Grid.Column="2" Width="34" Height="34" IsHitTestVisible="False" />
+                    <Button Grid.Column="2"
+                            Command="{Binding ToggleLoopCommand}"
+                            Classes="btn-icon btn-toggle btn-transport-small cursor-hand"
+                            Classes.active="{Binding IsLoopEnabled}"
+                            ToolTip.Tip="Loop current track"
+                            AutomationProperties.Name="Loop current track">
+                        <PathIcon Width="18" Height="18"
+                                  Data="{DynamicResource IconLoop}" />
+                    </Button>
                 </Grid>
             </Grid>
         </Grid>

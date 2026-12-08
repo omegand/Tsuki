@@ -23,6 +23,8 @@ internal interface ISettingsStore
     Task SetIsMutedAsync(bool isMuted);
     Task<bool?> GetIsShuffleEnabledAsync();
     Task SetIsShuffleEnabledAsync(bool isShuffleEnabled);
+    Task<bool?> GetIsLoopEnabledAsync();
+    Task SetIsLoopEnabledAsync(bool isLoopEnabled);
     Task<string?> GetPreviousShortcutAsync();
     Task SetPreviousShortcutAsync(string shortcut);
     Task<string?> GetPlayPauseShortcutAsync();

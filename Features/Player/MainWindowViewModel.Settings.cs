@@ -75,6 +75,9 @@ internal sealed partial class MainWindowViewModel
             if (snapshot.IsShuffleEnabled.HasValue)
                 IsShuffleEnabled = snapshot.IsShuffleEnabled.Value;
 
+            if (snapshot.IsLoopEnabled.HasValue)
+                IsLoopEnabled = snapshot.IsLoopEnabled.Value;
+
             var shortcuts = snapshot.ToShortcutSettings();
             PreviousShortcut = shortcuts.Previous;
             PlayPauseShortcut = shortcuts.PlayPause;
@@ -172,6 +175,13 @@ internal sealed partial class MainWindowViewModel
     {
         await SaveSettingAsync(
             () => _settingsStore.SetIsShuffleEnabledAsync(isShuffleEnabled),
+            "Could not save settings").ConfigureAwait(true);
+    }
+
+    private async Task SaveLoopEnabledAsync(bool isLoopEnabled)
+    {
+        await SaveSettingAsync(
+            () => _settingsStore.SetIsLoopEnabledAsync(isLoopEnabled),
             "Could not save settings").ConfigureAwait(true);
     }
 

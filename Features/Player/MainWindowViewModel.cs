@@ -102,6 +102,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private bool _isShuffleEnabled;
 
     [ObservableProperty]
+    private bool _isLoopEnabled;
+
+    [ObservableProperty]
     private string _previousShortcut = ShortcutSettings.DefaultPrevious;
 
     [ObservableProperty]
@@ -326,6 +329,12 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     }
 
     [RelayCommand]
+    private void ToggleLoop()
+    {
+        IsLoopEnabled = !IsLoopEnabled;
+    }
+
+    [RelayCommand]
     private void ClearSearch()
     {
         SearchText = string.Empty;
@@ -348,6 +357,14 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         if (!_isApplyingPreferences)
         {
             _ = SaveShuffleEnabledAsync(value);
+        }
+    }
+
+    partial void OnIsLoopEnabledChanged(bool value)
+    {
+        if (!_isApplyingPreferences)
+        {
+            _ = SaveLoopEnabledAsync(value);
         }
     }
 
