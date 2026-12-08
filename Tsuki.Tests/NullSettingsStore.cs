@@ -12,6 +12,8 @@ internal sealed class NullSettingsStore : ISettingsStore
 
     public int ShuffleEnabledSaveCount { get; private set; }
 
+    public int LoopEnabledSaveCount { get; private set; }
+
     public Task<SettingsSnapshot> GetSettingsSnapshotAsync()
     {
         return Task.FromResult(Snapshot);
@@ -107,6 +109,17 @@ internal sealed class NullSettingsStore : ISettingsStore
     public Task SetIsShuffleEnabledAsync(bool isShuffleEnabled)
     {
         ShuffleEnabledSaveCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task<bool?> GetIsLoopEnabledAsync()
+    {
+        return Task.FromResult<bool?>(null);
+    }
+
+    public Task SetIsLoopEnabledAsync(bool isLoopEnabled)
+    {
+        LoopEnabledSaveCount++;
         return Task.CompletedTask;
     }
 

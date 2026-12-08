@@ -500,6 +500,131 @@ public sealed partial class MainWindowViewModelTests
         Assert.AreEqual(1, settingsStore.ShuffleEnabledSaveCount);
     }
 
+    [TestMethod]
+    [SuppressMessage(
+        "Reliability",
+        "CA2000",
+        Justification = "The view model owns and disposes the injected hotkey service.")]
+    public async Task ToggleLoop_PersistsPreferenceAndLoadPreferencesRestoresWithoutSaving()
+    {
+        var settingsStore = new NullSettingsStore
+        {
+            Snapshot = new Tsuki.Core.Settings.SettingsSnapshot(
+                LastMusicFolder: null,
+                LastMusicTrack: null,
+                WindowWidth: null,
+                WindowHeight: null,
+                WindowX: null,
+                WindowY: null,
+                Volume: null,
+                IsMuted: null,
+                PreviousShortcut: null,
+                PlayPauseShortcut: null,
+                NextShortcut: null,
+                IsShuffleEnabled: null,
+                IsLoopEnabled: true),
+        };
+        using var player = new StubAudioPlayer();
+        var dispatcher = new QueuedDispatcher();
+        using var viewModel = new MainWindowViewModel(
+            new StubMusicLibrary([]),
+            player,
+            dispatcher,
+            settingsStore,
+            new StubGlobalHotkeyService());
+
+        await viewModel.LoadPreferencesAsync().ConfigureAwait(false);
+        Assert.IsTrue(viewModel.IsLoopEnabled);
+        Assert.AreEqual(0, settingsStore.LoopEnabledSaveCount);
+
+        viewModel.ToggleLoopCommand.Execute(parameter: null);
+        Assert.IsFalse(viewModel.IsLoopEnabled);
+        Assert.AreEqual(1, settingsStore.LoopEnabledSaveCount);
+    }
+
+    [TestMethod]
+    public async Task EndReached_ReplaysCurrentTrackWhenLoopIsEnabledEvenWithShuffleAndSearchFilter()
+    {
+        var tracks = CreateTracks("one.mp3", "two.mp3", "three.mp3");
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+
+        viewModel.ToggleLoopCommand.Execute(parameter: null);
+        viewModel.ToggleShuffleCommand.Execute(parameter: null);
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.HasCount(1, player.PlayedPaths);
+
+        viewModel.SearchText = "three";
+        Assert.IsTrue(dispatcher.WaitAndRunPending(TimeSpan.FromSeconds(2)));
+        Assert.HasCount(1, viewModel.VisibleTracks);
+        Assert.AreSame(tracks[2], viewModel.VisibleTracks[0]);
+
+        var replayed = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        player.PlayHandler = path =>
+        {
+            _ = replayed.TrySetResult(true);
+            return true;
+        };
+
+        player.RaiseEndReached();
+        dispatcher.RunPending();
+        _ = await replayed.Task.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+
+        Assert.HasCount(2, player.PlayedPaths);
+        Assert.AreEqual(tracks[0].FilePath, player.PlayedPaths[1], StringComparer.Ordinal);
+        Assert.AreSame(tracks[0], viewModel.SelectedTrack);
+        Assert.AreSame(tracks[0], viewModel.NowPlayingTrack);
+    }
+
+    [TestMethod]
+    public async Task EndReached_AdvancesToNextTrackWhenLoopIsDisabled()
+    {
+        var tracks = CreateTracks("one.mp3", "two.mp3");
+        using var viewModel = CreateViewModel(out var player, out var dispatcher, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.IsFalse(viewModel.IsLoopEnabled);
+
+        var nextTrackStarted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        player.PlayHandler = path =>
+        {
+            _ = nextTrackStarted.TrySetResult(true);
+            return true;
+        };
+
+        player.RaiseEndReached();
+        dispatcher.RunPending();
+        _ = await nextTrackStarted.Task.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+
+        Assert.AreSame(tracks[1], viewModel.SelectedTrack);
+        Assert.AreEqual(tracks[1].FilePath, player.PlayedPaths[^1], StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    public async Task NextAndPrevious_ChangeTracksWhenLoopIsEnabled()
+    {
+        var tracks = CreateTracks("one.mp3", "two.mp3", "three.mp3");
+        using var viewModel = CreateViewModel(out var player, out _, tracks);
+        using var playerScope = player;
+        _ = await viewModel.LoadFolderAsync("music").ConfigureAwait(false);
+        viewModel.ToggleLoopCommand.Execute(parameter: null);
+
+        await viewModel.TogglePlayCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(tracks[0], viewModel.SelectedTrack);
+
+        await viewModel.NextCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(tracks[1], viewModel.SelectedTrack);
+        Assert.AreEqual(tracks[1].FilePath, player.PlayedPaths[^1], StringComparer.Ordinal);
+
+        await viewModel.PreviousCommand.ExecuteAsync(parameter: null).ConfigureAwait(false);
+        Assert.AreSame(tracks[0], viewModel.SelectedTrack);
+        Assert.AreEqual(tracks[0].FilePath, player.PlayedPaths[^1], StringComparer.Ordinal);
+    }
+
     [SuppressMessage(
         "Reliability",
         "CA2000",
