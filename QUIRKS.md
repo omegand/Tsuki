@@ -16,6 +16,12 @@ Fluent2 12.2.1's `Button:pointerover` and `Button:pressed` styles set `Backgroun
 
 Custom button state styles (such as `.btn-toggle`) must target `/template/ ContentPresenter#PART_ContentPresenter` for `:pointerover` and `:pressed` states to preserve distinct inactive vs. active hover/pressed visuals. See [Buttons.axaml](./Common/Styles/Components/Buttons.axaml).
 
+## Fluent2 maximize/restore icon
+
+Fluent2 12.2.1's `WindowDrawnDecorations` control theme has a `:maximized` style for the maximize caption button, but it targets `Path#RestoreButtonPath` while the template part is actually `PathIcon#RestoreButtonPath`. The selector never matches, so the button keeps the maximize glyph when the window is maximized.
+
+Override `Data` on `PathIcon#RestoreButtonPath` for both `WindowDrawnDecorations:normal` and `WindowDrawnDecorations:maximized`, using the `IconWindowMaximize` and `IconWindowRestore` resources from [Icons.axaml](./Common/Theme/Icons.axaml). See [WindowChrome.axaml](./Common/Styles/Components/WindowChrome.axaml).
+
 # Global hotkey quirks
 
 Windows global hotkeys use a `WH_KEYBOARD_LL` low-level hook because the shortcut editor accepts arbitrary Avalonia key combinations, including bare keys and keys that `RegisterHotKey` cannot represent. `RegisterHotKey` also requires an HWND/message-pump target, while the hook works without a window.

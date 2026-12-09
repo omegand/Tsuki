@@ -3,4 +3,16 @@
         <Setter Property="Background" Value="{DynamicResource Surface0}" />
         <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
     </Style>
+
+    <!--
+        Fluent2 12.2.1 targets Path#RestoreButtonPath for its :maximized icon switch,
+        but WindowDrawnDecorations uses a PathIcon named RestoreButtonPath. Override
+        both states on the real template part so the caption button tracks WindowState.
+    -->
+    <Style Selector="WindowDrawnDecorations:normal /template/ PathIcon#RestoreButtonPath">
+        <Setter Property="Data" Value="{DynamicResource IconWindowMaximize}" />
+    </Style>
+    <Style Selector="WindowDrawnDecorations:maximized /template/ PathIcon#RestoreButtonPath">
+        <Setter Property="Data" Value="{DynamicResource IconWindowRestore}" />
+    </Style>
 </Styles>

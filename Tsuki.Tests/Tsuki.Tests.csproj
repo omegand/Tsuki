@@ -19,4 +19,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Tsuki.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Common\Styles\Components\WindowChrome.axaml" LogicalName="Tsuki.Tests.Theme.WindowChrome.axaml" />
+    <EmbeddedResource Include="..\Common\Theme\Icons.axaml" LogicalName="Tsuki.Tests.Theme.Icons.axaml" />
+  </ItemGroup>
 </Project>
