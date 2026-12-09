@@ -1,2 +1,2 @@
-1. When artist is present it forces the bottom player card to scale up (increase in vertical size) vs when it doesn't, leading to bad UX.
-3. Minimize to system tray.
+1. Remove the playback badge, it's lowkey useless
+2. Minimize to system tray.

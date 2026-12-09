@@ -24,9 +24,10 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <TextBlock Text="{Binding NowPlayingTrack.Artist}" Classes="text-xs text-muted"
-                           IsVisible="{Binding NowPlayingTrack.HasArtist}"
-                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding NowPlayingTrack.Artist, FallbackValue=''}"
+                        Classes="text-xs text-muted"
+                        Height="16"
+                        TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding StorageStatus}" Classes="text-xs text-muted"
                            IsVisible="{Binding HasStorageStatus}"
                            TextTrimming="CharacterEllipsis" />
