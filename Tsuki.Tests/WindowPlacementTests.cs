@@ -152,6 +152,87 @@ public sealed class WindowPlacementTests
         Assert.IsNull(invalid);
     }
 
+    [TestMethod]
+    public void ResolveSettingsToPersist_CapturesCurrentBoundsWhenNormal()
+    {
+        var settings = WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Normal,
+            new Size(900, 700),
+            new Size(720, 600),
+            new PixelPoint(30, 40),
+            new WindowSettings(800, 650, 10, 20, IsMaximized: true));
+
+        Assert.AreEqual(
+            new WindowSettings(900, 700, 30, 40, IsMaximized: false),
+            settings);
+    }
+
+    [TestMethod]
+    public void ResolveSettingsToPersist_PrefersFrameSizeWhenNormalClientSizeIsInvalid()
+    {
+        var settings = WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Normal,
+            new Size(double.NaN, 0),
+            new Size(720, 600),
+            new PixelPoint(10, 20),
+            lastNormalBounds: null);
+
+        Assert.AreEqual(
+            new WindowSettings(720, 600, 10, 20, IsMaximized: false),
+            settings);
+    }
+
+    [TestMethod]
+    public void ResolveSettingsToPersist_IgnoresMaximizedBoundsAndKeepsNormalBounds()
+    {
+        var lastNormalBounds = new WindowSettings(800, 650, 10, 20);
+
+        var settings = WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Maximized,
+            new Size(1920, 1040),
+            new Size(1920, 1040),
+            new PixelPoint(-8, -8),
+            lastNormalBounds);
+
+        Assert.AreEqual(
+            new WindowSettings(800, 650, 10, 20, IsMaximized: true),
+            settings);
+    }
+
+    [TestMethod]
+    public void ResolveSettingsToPersist_IgnoresMinimizedBoundsAndClearsMaximized()
+    {
+        var lastNormalBounds = new WindowSettings(800, 650, 10, 20, IsMaximized: true);
+
+        var settings = WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Minimized,
+            new Size(0, 0),
+            new Size(0, 0),
+            new PixelPoint(-32000, -32000),
+            lastNormalBounds);
+
+        Assert.AreEqual(
+            new WindowSettings(800, 650, 10, 20, IsMaximized: false),
+            settings);
+    }
+
+    [TestMethod]
+    public void ResolveSettingsToPersist_ReturnsNullWithoutNormalBoundsForNonNormalStates()
+    {
+        Assert.IsNull(WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Maximized,
+            new Size(1920, 1040),
+            new Size(1920, 1040),
+            new PixelPoint(-8, -8),
+            lastNormalBounds: null));
+        Assert.IsNull(WindowPlacement.ResolveSettingsToPersist(
+            WindowState.Minimized,
+            new Size(0, 0),
+            new Size(0, 0),
+            new PixelPoint(-32000, -32000),
+            lastNormalBounds: null));
+    }
+
     private static WindowPlacement.ScreenGeometry[] CreateScreens()
     {
         return

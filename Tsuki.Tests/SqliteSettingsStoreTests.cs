@@ -116,6 +116,66 @@ public sealed class SqliteSettingsStoreTests
     }
 
     [TestMethod]
+    public async Task WindowMaximized_RoundTripsThroughBothBundledWriters()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+
+        await store.SetWindowSettingsAsync(
+            new WindowSettings(800, 600, 10, 20, IsMaximized: true)).ConfigureAwait(false);
+        var maximized = (await store.GetSettingsSnapshotAsync().ConfigureAwait(false))
+            .ToWindowSettings();
+
+        Assert.IsNotNull(maximized);
+        Assert.IsTrue(maximized.IsMaximized);
+        Assert.AreEqual(800, maximized.Width);
+        Assert.AreEqual(600, maximized.Height);
+        Assert.AreEqual(10, maximized.X);
+        Assert.AreEqual(20, maximized.Y);
+
+        await store.SetWindowAndVolumeAsync(
+            new WindowSettings(900, 700, 30, 40, IsMaximized: false),
+            volume: 42.5,
+            isMuted: true).ConfigureAwait(false);
+        var restored = await store.GetWindowSettingsAsync().ConfigureAwait(false);
+
+        Assert.IsNotNull(restored);
+        Assert.IsFalse(restored.IsMaximized);
+        Assert.AreEqual(900, restored.Width);
+        Assert.AreEqual(700, restored.Height);
+        Assert.AreEqual(30, restored.X);
+        Assert.AreEqual(40, restored.Y);
+    }
+
+    [TestMethod]
+    public async Task WindowSettingsWithoutMaximizedKey_DefaultToNotMaximized()
+    {
+        using var database = new TemporarySqliteDatabase();
+        var store = database.Store;
+        using var connection = new SqliteConnection($"Data Source={database.DatabasePath}");
+        await connection.OpenAsync().ConfigureAwait(false);
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);\n" +
+            "INSERT INTO settings (key, value) VALUES\n" +
+            "('window_width', '800'),\n" +
+            "('window_height', '600'),\n" +
+            "('window_x', '10'),\n" +
+            "('window_y', '20');";
+        _ = await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+
+        var window = (await store.GetSettingsSnapshotAsync().ConfigureAwait(false))
+            .ToWindowSettings();
+
+        Assert.IsNotNull(window);
+        Assert.IsFalse(window.IsMaximized);
+        Assert.AreEqual(800, window.Width);
+        Assert.AreEqual(600, window.Height);
+        Assert.AreEqual(10, window.X);
+        Assert.AreEqual(20, window.Y);
+    }
+
+    [TestMethod]
     public async Task IsMuted_RoundTripsAndHandlesMalformedValues()
     {
         using var database = new TemporarySqliteDatabase();

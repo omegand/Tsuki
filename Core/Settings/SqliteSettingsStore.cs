@@ -23,6 +23,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
     private const string WindowHeightKey = "window_height";
     private const string WindowXKey = "window_x";
     private const string WindowYKey = "window_y";
+    private const string WindowMaximizedKey = "window_maximized";
     private const string VolumeKey = "volume";
     private const string IsMutedKey = "is_muted";
     private const string IsShuffleEnabledKey = "is_shuffle_enabled";
@@ -64,7 +65,8 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             values.GetValueOrDefault(PlayPauseShortcutKey),
             values.GetValueOrDefault(NextShortcutKey),
             ParseBool(values.GetValueOrDefault(IsShuffleEnabledKey)),
-            ParseBool(values.GetValueOrDefault(IsLoopEnabledKey)));
+            ParseBool(values.GetValueOrDefault(IsLoopEnabledKey)),
+            ParseBool(values.GetValueOrDefault(WindowMaximizedKey)));
     }
 
     public async Task<string?> GetLastMusicFolderAsync()
@@ -213,7 +215,8 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             (WindowWidthKey, FormatDouble(settings.Width)),
             (WindowHeightKey, FormatDouble(settings.Height)),
             (WindowXKey, FormatDouble(settings.X)),
-            (WindowYKey, FormatDouble(settings.Y)));
+            (WindowYKey, FormatDouble(settings.Y)),
+            (WindowMaximizedKey, FormatBool(settings.IsMaximized)));
     }
 
     public Task SetWindowAndVolumeAsync(WindowSettings settings, double volume, bool isMuted)
@@ -224,6 +227,7 @@ internal sealed class SqliteSettingsStore : ISettingsStore
             (WindowHeightKey, FormatDouble(settings.Height)),
             (WindowXKey, FormatDouble(settings.X)),
             (WindowYKey, FormatDouble(settings.Y)),
+            (WindowMaximizedKey, FormatBool(settings.IsMaximized)),
             (VolumeKey, FormatDouble(volume)),
             (IsMutedKey, FormatBool(isMuted)));
     }

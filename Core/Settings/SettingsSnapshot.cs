@@ -13,7 +13,8 @@ internal sealed record SettingsSnapshot(
     string? PlayPauseShortcut,
     string? NextShortcut,
     bool? IsShuffleEnabled = null,
-    bool? IsLoopEnabled = null)
+    bool? IsLoopEnabled = null,
+    bool? IsWindowMaximized = null)
 {
     public static SettingsSnapshot Empty { get; } = new(
         LastMusicFolder: null,
@@ -28,7 +29,8 @@ internal sealed record SettingsSnapshot(
         PlayPauseShortcut: null,
         NextShortcut: null,
         IsShuffleEnabled: null,
-        IsLoopEnabled: null);
+        IsLoopEnabled: null,
+        IsWindowMaximized: null);
 
     public WindowSettings? ToWindowSettings()
     {
@@ -40,7 +42,8 @@ internal sealed record SettingsSnapshot(
                 WindowWidth.Value,
                 WindowHeight.Value,
                 WindowX.Value,
-                WindowY.Value)
+                WindowY.Value,
+                IsWindowMaximized ?? false)
             : null;
     }
 

@@ -85,6 +85,23 @@ internal static class WindowPlacement
             : null;
     }
 
+    public static WindowSettings? ResolveSettingsToPersist(
+        WindowState windowState,
+        Size clientSize,
+        Size fallbackSize,
+        PixelPoint position,
+        WindowSettings? lastNormalBounds)
+    {
+        var normalBounds = windowState == WindowState.Normal
+            ? ResolveBoundsToPersist(windowState, clientSize, fallbackSize, position)
+            : null;
+
+        var bounds = normalBounds ?? lastNormalBounds;
+        return bounds is null
+            ? null
+            : bounds with { IsMaximized = windowState == WindowState.Maximized };
+    }
+
     private static double? GetValidLength(double preferred, double fallback)
     {
         if (double.IsFinite(preferred) && preferred > 0)

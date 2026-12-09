@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using Tsuki.Core.Settings;
@@ -16,16 +17,18 @@ internal sealed partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
     private WindowSettings? _lastNormalBounds;
+    private bool _isOpened;
     private bool _isClosingFinalized;
     private bool _isClosingInProgress;
+    private bool _isNormalBoundsCaptureScheduled;
 
     internal MainWindow(MainWindowViewModel viewModel, WindowSettings? startupPlacement)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
-        PositionChanged += Window_PositionChanged;
         ApplyStartupPlacement(startupPlacement);
+        PositionChanged += Window_PositionChanged;
     }
 
     [SuppressMessage(
@@ -37,6 +40,7 @@ internal sealed partial class MainWindow : Window
         try
         {
             base.OnOpened(e);
+            _isOpened = true;
             CaptureNormalBounds();
             _viewModel.StartGlobalHotkeys(TryGetPlatformHandle()?.Handle);
             await _viewModel.RestoreStartupLibraryAsync().ConfigureAwait(true);
@@ -50,7 +54,7 @@ internal sealed partial class MainWindow : Window
     protected override void OnResized(WindowResizedEventArgs e)
     {
         base.OnResized(e);
-        CaptureNormalBounds();
+        ScheduleNormalBoundsCapture();
     }
 
     private void ApplyStartupPlacement(WindowSettings? settings)
@@ -75,17 +79,42 @@ internal sealed partial class MainWindow : Window
 
         var scaling = Screens.Primary?.Scaling ?? RenderScaling;
         if (WindowPlacement.ResolvePosition(settings, new Size(Width, Height), screens, scaling)
-            is not { } position)
+            is { } position)
         {
-            return;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Position = position;
+            _lastNormalBounds = new WindowSettings(
+                Width,
+                Height,
+                position.X,
+                position.Y,
+                IsMaximized: false);
         }
 
-        WindowStartupLocation = WindowStartupLocation.Manual;
-        Position = position;
+        if (settings.IsMaximized)
+            WindowState = WindowState.Maximized;
+    }
+
+    private void ScheduleNormalBoundsCapture()
+    {
+        if (!_isOpened || _isClosingInProgress || _isNormalBoundsCaptureScheduled)
+            return;
+
+        _isNormalBoundsCaptureScheduled = true;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                _isNormalBoundsCaptureScheduled = false;
+                CaptureNormalBounds();
+            },
+            DispatcherPriority.Background);
     }
 
     private void CaptureNormalBounds()
     {
+        if (!_isOpened || _isClosingInProgress)
+            return;
+
         var bounds = WindowPlacement.ResolveBoundsToPersist(
             WindowState,
             ClientSize,
@@ -95,7 +124,8 @@ internal sealed partial class MainWindow : Window
             _lastNormalBounds = bounds;
     }
 
-    private void Window_PositionChanged(object? sender, PixelPointEventArgs e) => CaptureNormalBounds();
+    private void Window_PositionChanged(object? sender, PixelPointEventArgs e) =>
+        ScheduleNormalBoundsCapture();
 
     private void Window_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -148,8 +178,13 @@ internal sealed partial class MainWindow : Window
 
         try
         {
-            CaptureNormalBounds();
-            await _viewModel.CloseAsync(_lastNormalBounds).ConfigureAwait(true);
+            var settings = WindowPlacement.ResolveSettingsToPersist(
+                WindowState,
+                ClientSize,
+                new Size(Width, Height),
+                Position,
+                _lastNormalBounds);
+            await _viewModel.CloseAsync(settings).ConfigureAwait(true);
         }
         catch (Exception exception)
         {
